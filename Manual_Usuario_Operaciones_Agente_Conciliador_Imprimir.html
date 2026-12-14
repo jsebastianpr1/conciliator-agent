@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manual Operacional · Agente Conciliador Dmarts Chile (Para Finanzas y Compras)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --peya-red: #FF1A53;
+      --peya-dark: #0F172A;
+      --peya-slate: #334155;
+      --peya-light: #F8FAFC;
+      --peya-border: #E2E8F0;
+      --peya-blue: #2563EB;
+      --peya-emerald: #059669;
+      --peya-amber: #D97706;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #1E293B;
+      background: #F1F5F9;
+      margin: 0;
+      padding: 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .screen-header {
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .btn-print {
+      background: linear-gradient(135deg, #FF1A53 0%, #E11D48 100%);
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(255, 26, 83, 0.4);
+      transition: all 0.2s ease;
+    }
+
+    .btn-print:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(255, 26, 83, 0.6);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      background: #FFFFFF;
+      padding: 50px 65px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+      border-radius: 12px;
+    }
+
+    /* PORTADA */
+    .cover {
+      text-align: center;
+      padding: 40px 10px 50px 10px;
+      border-bottom: 2px solid var(--peya-border);
+      margin-bottom: 35px;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      background: #FFF1F4;
+      color: var(--peya-red);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+
+    .cover h1 {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--peya-dark);
+      margin: 0 0 10px 0;
+      line-height: 1.2;
+    }
+
+    .cover-sub {
+      font-size: 16px;
+      color: var(--peya-blue);
+      font-weight: 700;
+      margin: 0 0 18px 0;
+    }
+
+    .cover-p {
+      font-size: 13.5px;
+      color: var(--peya-slate);
+      max-width: 680px;
+      margin: 0 auto 25px auto;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--peya-border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      text-align: left;
+      font-size: 12.5px;
+    }
+
+    .meta-item strong {
+      color: var(--peya-dark);
+    }
+
+    /* CAPÍTULOS */
+    h2.chap-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--peya-dark);
+      border-bottom: 2px solid var(--peya-red);
+      padding-bottom: 8px;
+      margin-top: 40px;
+      margin-bottom: 18px;
+    }
+
+    h3.sub-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--peya-blue);
+      margin-top: 24px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin: 0 0 12px 0;
+      text-align: justify;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .card {
+      background: #F8FAFC;
+      border: 1px solid var(--peya-border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .card.danger {
+      background: #FFF1F4;
+      border-color: #FECDD3;
+    }
+
+    .card.success {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+    }
+
+    .card-title {
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card.danger .card-title { color: var(--peya-red); }
+    .card.success .card-title { color: var(--peya-emerald); }
+
+    /* TABLAS */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 12px;
+    }
+
+    table.data-table th {
+      background: #0F172A;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid #334155;
+    }
+
+    table.data-table td {
+      padding: 9px 12px;
+      border: 1px solid var(--peya-border);
+      vertical-align: top;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+
+    .callout {
+      background: #EFF6FF;
+      border-left: 4px solid var(--peya-blue);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-size: 13px;
+    }
+
+    .callout.warning {
+      background: #FFFBEB;
+      border-left-color: var(--peya-amber);
+    }
+
+    .callout.success {
+      background: #ECFDF5;
+      border-left-color: var(--peya-emerald);
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* REGLAS EXCLUSIVAS DE IMPRESIÓN */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 16mm 14mm 16mm 14mm;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        font-size: 10.5pt !important;
+        color: #000000 !important;
+      }
+
+      .screen-header {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+
+      h2.chap-title {
+        page-break-before: always !important;
+        break-before: page !important;
+        margin-top: 0 !important;
+        padding-top: 10pt !important;
+        font-size: 16pt !important;
+      }
+
+      .cover {
+        page-break-after: always !important;
+        break-after: page !important;
+        padding-top: 100pt !important;
+        padding-bottom: 60pt !important;
+        border-bottom: none !important;
+      }
+
+      table.data-table {
+        page-break-inside: auto !important;
+        font-size: 9.5pt !important;
+      }
+
+      tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      thead {
+        display: table-header-group !important;
+      }
+
+      .card-grid {
+        page-break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="screen-header">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span style="font-size:24px;">⚡</span>
+      <div>
+        <div style="font-weight:800; font-size:15px;">MANUAL OPERATIVO AGENTE CONCILIADOR DMARTS CHILE</div>
+        <div style="font-size:12px; color:#94A3B8;">Guía Oficial para Finanzas, Cuentas por Pagar (AP), Category Managers y Bodega</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span style="font-size:12px; color:#94A3B8;">Presiona Ctrl + P o:</span>
+      <button class="btn-print" onclick="window.print()">
+        🖨️ Imprimir / Guardar como PDF
+      </button>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- PORTADA -->
+    <div class="cover">
+      <div class="badge-tag">Guía Operacional y Manual de Usuario</div>
+      <h1>Agente Conciliador Dmarts Chile</h1>
+      <div class="cover-sub">Conciliación 3-Way Matching entre Facturas DTE, Bodega y Órdenes de Compra SAP</div>
+      <div class="cover-p">
+        Manual de negocio diseñado para analistas de Cuentas por Pagar (AP), Finanzas, Category Managers y Operaciones.
+        Guía paso a paso para identificar diferencias, emitir reclamos por Nota de Crédito y descargar la planilla oficial de pago.
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Entidad Legal / Sociedad SAP:</strong> Sociedad 6202 (Delivery Hero Stores Chile SpA)</div>
+        <div class="meta-item"><strong>Centro de Distribución:</strong> CD 36 Chile (CH_36_CD_Chile)</div>
+        <div class="meta-item"><strong>Audiencia Principal:</strong> Cuentas por Pagar (AP), Finanzas y Category Managers</div>
+        <div class="meta-item"><strong>Objetivo del Sistema:</strong> Recupero de liquidez por mercadería no recibida y sobreprecios</div>
+      </div>
+    </div>
+
+    <!-- CONTENIDO -->
+
+    <h2 class="chap-title">1. ¿Qué es el Agente Conciliador y por qué es importante?</h2>
+    <p>
+      El <strong>Agente Conciliador</strong> es la plataforma oficial de Dmarts Chile creada para reemplazar las revisiones manuales en Excel
+      por una auditoría automática e inmediata antes de autorizar el pago de cualquier factura a proveedores.
+    </p>
+
+    <div class="card-grid">
+      <div class="card danger">
+        <div class="card-title">❌ Antes (Proceso Manual As-Is)</div>
+        <ul style="margin:0; padding-left:18px; font-size:12.5px;">
+          <li>Revisar a mano hasta 50 facturas por cada orden de compra.</li>
+          <li>Demoras de <strong>2 a 3 días</strong> de trabajo por orden.</li>
+          <li>Fuga de dinero por cajas no entregadas o precios inflados.</li>
+          <li>Dificultad y retraso para cobrar Notas de Crédito.</li>
+        </ul>
+      </div>
+      <div class="card success">
+        <div class="card-title">✅ Ahora (Agente Conciliador To-Be)</div>
+        <ul style="margin:0; padding-left:18px; font-size:12.5px;">
+          <li>Conciliación completa en <strong>menos de 30 segundos</strong>.</li>
+          <li>Auditoría SKU x SKU (línea por línea).</li>
+          <li>Cálculo exacto del monto a reclamar en Nota de Crédito (NC).</li>
+          <li>Planilla Excel (.xlsx) oficial lista para entregar al proveedor.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="chap-title">2. El Proceso de 3-Way Matching (3WM) Explicado Fácil</h2>
+    <p>
+      Para autorizar el pago a un proveedor de forma transparente y sin pérdidas, la empresa exige que coincidan perfectamente <strong>tres documentos clave</strong>:
+    </p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Fuente de Información</th>
+          <th>¿De dónde proviene?</th>
+          <th>¿Qué revisa el sistema?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Factura Electrónica (DTE)</strong></td>
+          <td>Axteroid API (SII)</td>
+          <td>Lo que el proveedor nos cobra: cantidades, precio unitario de lista, descuentos y RUT emisor.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Recepción Física de Bodega</strong></td>
+          <td>BigQuery (WMS CD 36)</td>
+          <td>Lo que realmente llegó físicamente al andén: unidades contadas o pesadas por el equipo de bodega.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Orden de Compra (OC)</strong></td>
+          <td>SAP Sociedad 6202</td>
+          <td>Lo que el Category Manager pactó con el proveedor: costo unitario autorizado y condiciones de aforo.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="chap-title">3. Guía Paso a Paso para el Analista</h2>
+    <p>La aplicación cuenta con un Asistente Guiado de <strong>2 Pasos</strong>:</p>
+
+    <h3 class="sub-title">PASO 1: Elegir Factura u Orden de Compra</h3>
+    <ul>
+      <li><strong>Buscador Universal:</strong> Puedes buscar por número de OC (ej: <code>521534</code>), folio de factura (ej: <code>105275609</code>), o nombre del proveedor (ej: <em>Carozzi</em>, <em>Bimbo</em>, <em>CCU</em>).</li>
+      <li><strong>Si buscas por Orden de Compra:</strong> El sistema agrupa de inmediato todas las facturas y notas de crédito de esa orden en una tarjeta resumen.</li>
+      <li>
+        <strong>Las 4 cifras clave:</strong>
+        <ul>
+          <li><strong>Monto Referencia OC:</strong> Total facturado comparable bajo auditoría.</li>
+          <li><strong>Total Recepcionado en Bodega:</strong> El valor de lo que físicamente ingresó al CD 36.</li>
+          <li><strong>Total Facturado:</strong> El total cobrado en las facturas.</li>
+          <li><strong>Diferencia en Moneda Local (Dif ML):</strong> Si figura en rojo, existe un descalce y es dinero que se debe recuperar.</li>
+        </ul>
+      </li>
+      <li><strong>Cómo proceder:</strong> Haz clic en una factura individual o presiona el botón azul <em>"Cruzar todas las facturas de esta PO (consolidado)"</em>.</li>
+    </ul>
+
+    <h3 class="sub-title">PASO 2: Asociación de la Orden y Auditoría SKU x SKU</h3>
+    <ul>
+      <li><strong>Asociación Automática:</strong> El sistema enlaza la OC sin necesidad de buscarla manualmente.</li>
+      <li><strong>Revisión de Aforo:</strong> Indica si el proveedor está en <em>Lista Blanca</em> (No Aforado) o si tiene retenciones de bodega, mostrando el Category Manager a cargo.</li>
+      <li><strong>Cálculo Inmediato:</strong> Más abajo aparece el veredicto financiero y la tabla completa producto por producto.</li>
+    </ul>
+
+    <h2 class="chap-title">4. Cómo Interpretar los Resultados y Veredictos</h2>
+    <p>En el resultado de la auditoría, cada producto recibe un dictamen comercial claro:</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Diagnóstico</th>
+          <th>¿Qué significa en la práctica?</th>
+          <th>Acción requerida por Cuentas por Pagar</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong style="color:var(--peya-red);">Faltante Físico (Δ Cantidad)</strong></td>
+          <td>El proveedor cobró 100 unidades pero a bodega llegaron 80.</td>
+          <td>Se exige Nota de Crédito por las 20 unidades faltantes al costo pactado en la OC.</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--peya-amber);">Sobreprecio (Δ Precio / PPV)</strong></td>
+          <td>El costo acordado era $1.000, pero la factura cobró $1.050.</td>
+          <td>Se exige Nota de Crédito por los $50 cobrados en exceso por cada unidad recibida.</td>
+        </tr>
+        <tr>
+          <td><strong style="color:#64748B;">Ítem No en OC</strong></td>
+          <td>El proveedor cobró un producto no autorizado en la orden.</td>
+          <td>Rechazo comercial completo: se exige Nota de Crédito por el 100% de la línea.</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--peya-emerald);">Calce Conforme</strong></td>
+          <td>Cantidades y precios coinciden dentro de la tolerancia de $1 CLP.</td>
+          <td>Aprobado para pago formal sin observaciones.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="chap-title">5. Preguntas Frecuentes de Finanzas (FAQ)</h2>
+    
+    <div class="callout">
+      <strong>¿Qué es la Diferencia en Moneda Local (Dif ML)?</strong><br>
+      Es el monto neto en pesos chilenos ($ CLP) que no está respaldado por mercadería en bodega. 
+      Fórmula: <code>(Monto Facturado Comparable) − (Monto Recepcionado Bodega)</code>. 
+      Si Dif ML es mayor a cero, es exactamente el valor a exigir en Nota de Crédito.
+    </div>
+
+    <div class="callout warning">
+      <strong>¿Por qué mi búsqueda en vivo puede no ser igual a la tabla histórica de SAP 3WM?</strong><br>
+      Es completamente normal por 3 razones operacionales:
+      <ol style="margin:6px 0 0 0; padding-left:20px;">
+        <li><strong>Desfase de Tiempo:</strong> La WebApp ve facturas de hoy en tiempo real (emitidas hace minutos). La tabla de SAP Fintech corre en un batch nocturno de 24 horas.</li>
+        <li><strong>Alcance:</strong> Si ves una sola factura en la WebApp, el cálculo es solo de esa entrega. La tabla de SAP siempre evalúa la orden completa.</li>
+        <li><strong>Notas de Crédito:</strong> Si el proveedor ya emitió la NC, la WebApp la descuenta en vivo mostrando $0 descalce. En SAP, la compensación contable puede demorar unos días en procesarse.</li>
+      </ol>
+    </div>
+
+    <div class="callout success">
+      <strong>¿Qué diferencia hay entre Descalce Neto y Descalce Bruto?</strong><br>
+      • <strong>Descalce Neto (Oficial para Pago):</strong> Considera las facturas menos las Notas de Crédito ya emitidas. Es la cifra real para pagar o reclamar.<br>
+      • <strong>Descalce Bruto (Preliminar de Bodega):</strong> Muestra la diferencia física pura antes de aplicar Notas de Crédito.
+    </div>
+
+    <h2 class="chap-title">6. Casos Especiales por Proveedor</h2>
+    <ul>
+      <li><strong>1. Productos Pesables (Carnes, Cecinas, Lácteos, Frutas y Verduras):</strong> Proveedores como <em>Agrosuper</em>, <em>Colun</em>, <em>Ariztía</em>, <em>PF</em> y <em>Exofrut</em> despachan por kilos. El sistema aplica tolerancias comerciales por mermas naturales de pesaje, evitando reclamos erróneos por gramos de diferencia.</li>
+      <li><strong>2. Proveedores No Aforados (Lista Blanca):</strong> Grandes proveedores (<em>Nestlé</em>, <em>Carozzi</em>, <em>Ideal/Bimbo</em>, <em>CCU</em>) no se cuentan ítem por ítem en el andén de descarga para no atrasar camiones. El Agente Conciliador es el responsable de hacer la auditoría retroactiva antes de pagar.</li>
+      <li><strong>3. Factores de Empaque (Cajas vs. Unidades):</strong> Si la factura viene en cajas y la orden en unidades, la aplicación homologa automáticamente las medidas para no alertar sobreprecios falsos.</li>
+    </ul>
+
+    <h2 class="chap-title">7. Cómo Generar y Entregar la Planilla Oficial de Cuentas por Pagar</h2>
+    <p>Al finalizar la conciliación en el Paso 2, cuentas con tres herramientas oficiales:</p>
+    <ul>
+      <li><strong>📥 Descargar Excel PO Completa (.xlsx):</strong> Genera en tu computador la planilla oficial de Finanzas con la Tarjeta de Control (A1:E3), fórmulas SUMPRODUCT y formato condicional (verde para calces y rojo para descalces).</li>
+      <li><strong>📋 Exportar Solo Descalces (.xlsx):</strong> Genera un archivo con las líneas que presentan faltantes o sobreprecios. Es el archivo ideal para adjuntar al correo de reclamo al proveedor.</li>
+      <li><strong>🌐 Abrir en Google Sheets:</strong> Crea la planilla en Google Drive de PedidosYa con acceso directo para compartir con el Category Manager o tesorería.</li>
+    </ul>
+
+    <h2 class="chap-title">8. Directorio de Category Managers y Proveedores</h2>
+    <p>Para consultas sobre acuerdos de costo o escalamiento comercial de diferencias:</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Category Manager</th>
+          <th>Categorías Comerciales</th>
+          <th>Principales Proveedores Asignados</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Constanza Urra</strong></td>
+          <td>Snacks, Panadería, Desayuno, Huevos</td>
+          <td>Nestlé Chile, Ideal (Grupo Bimbo), Evercrisp (PepsiCo), El Toco, Proa, ICB.</td>
+        </tr>
+        <tr>
+          <td><strong>Javiera Rogers</strong></td>
+          <td>Bebidas, Cervezas, Líquidos, Abarrotes</td>
+          <td>Coca-Cola Embonor, Embotelladora Andina, Comercial CCU, Dysa, Tresmontes.</td>
+        </tr>
+        <tr>
+          <td><strong>Daniela Reyes</strong></td>
+          <td>Galletas, Pastas, Chocolates, Confites</td>
+          <td>Empresas Carozzi, Costa, Ambrosoli, Vivo.</td>
+        </tr>
+        <tr>
+          <td><strong>Maria Paz Devés</strong></td>
+          <td>Carnes, Frescos, Cecinas, Lácteos, Congelados</td>
+          <td>Agrosuper, CIAL (San Jorge/Winter), Colun, Santa Elena, Embrio, PF, Ariztía, Minuto Verde, Watt's.</td>
+        </tr>
+        <tr>
+          <td><strong>Daniela Catilao</strong></td>
+          <td>Panadería Congelada, Frutas y Verduras, Granel</td>
+          <td>Bredenmaster, JJ & Alimentos, Exofrut, Bambus, Punto Azul.</td>
+        </tr>
+        <tr>
+          <td><strong>Nicolas Lopez</strong></td>
+          <td>Higiene, Limpieza del Hogar, Cuidado Personal</td>
+          <td>Softys (CMPC), Promerco.</td>
+        </tr>
+        <tr>
+          <td><strong>Joaquin Mardones</strong></td>
+          <td>Non-Food, Belleza, Cuidado Personal</td>
+          <td>Procter & Gamble (P&G).</td>
+        </tr>
+        <tr>
+          <td><strong>Francisco Alvarez</strong></td>
+          <td>Carnes Premium, Cortes Especiales</td>
+          <td>Los Cabros Asociados.</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </main>
+
+</body>
+</html>

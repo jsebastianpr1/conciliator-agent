@@ -1,0 +1,48 @@
+  <div class="modal-overlay" id="modalLotePos" role="dialog" aria-modal="true" aria-labelledby="lblModalLotePosTitulo">
+    <div class="modal-container" style="max-width: 640px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="lblModalLotePosTitulo">⚡ Conciliación por lote (Multi-PO)</h3>
+          <p class="modal-subtitle">Pega una lista de Órdenes de Compra (desde Excel o correo). Se concilian en orden secuencial y se guardan en tu barra lateral.</p>
+        </div>
+        <button type="button" class="btn-close" id="btnCerrarModalLotePos" aria-label="Cerrar modal de lote">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding:18px 20px;">
+        <div class="form-group" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label for="txtLotePosInput" style="font-weight:700; font-size:0.82rem; color:var(--text-primary); margin:0;">
+              Números de Orden de Compra (una por línea o separadas por coma)
+            </label>
+            <span id="lblLotePosCount" class="badge badge-info font-mono" style="font-size:0.72rem;">0 PO(s) lista(s)</span>
+          </div>
+          <textarea id="txtLotePosInput" class="form-control font-mono" rows="4"
+            placeholder="PO521534&#10;PO517979&#10;524332"
+            style="width:100%; resize:vertical; font-size:0.84rem; padding:10px 12px;"></textarea>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:5px;">
+            Ejecución secuencial (1 OC a la vez) para respetar cuotas de Axteroid y BigQuery. Máximo 25 OCs por lote.
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center; justify-content:flex-end; margin-bottom:14px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnDetenerLotePos" style="display:none;">
+            Detener lote
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnIniciarLotePos" disabled>
+            Iniciar conciliación secuencial
+          </button>
+        </div>
+
+        <div id="boxProgresoLotePos" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:0.78rem; font-weight:700; color:var(--text-primary);">Progreso del lote</span>
+            <span id="lblProgresoLotePosResumen" class="font-mono" style="font-size:0.74rem; color:var(--text-secondary);">0 / 0 procesadas</span>
+          </div>
+          <div class="lote-progress-track">
+            <div id="barraProgresoLotePosFill" class="lote-progress-fill" style="width:0%;"></div>
+          </div>
+          <div id="listaProgresoLotePos" class="lote-po-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>

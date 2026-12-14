@@ -1,0 +1,1740 @@
+<script>
+// =========================================================================
+// MÓDULO: BARRA LATERAL DE TAREAS CONCILIADAS + HERRAMIENTAS FINOPS
+// Persistencia local en navegador (localStorage) con orden secuencial (#1..#N),
+// semáforo, 4 estados de gestión, notas por tarea, exportación de resumen
+// de sesión (.xlsx/.csv), respaldo/importación JSON y conciliación por lote.
+// =========================================================================
+const BARRA_TAREAS_STORAGE_KEY = 'peya_dmarts_tareas_conciliacion_v1';
+const BARRA_TAREAS_COLLAPSED_KEY = 'peya_dmarts_barra_tareas_colapsada_v1';
+const BARRA_TAREAS_MAX_ITEMS = 45;
+const BARRA_TAREAS_LOTE_MAX_POS = 25;
+
+const TAREA_ESTADOS_GESTION = [
+  { id: 'pendiente', label: 'Pendiente' },
+  { id: 'revisada', label: 'Revisada' },
+  { id: 'planilla_descargada', label: 'Planilla descargada' },
+  { id: 'reclamada', label: 'Reclamada' }
+];
+
+let barraTareasState = {
+  version: 1,
+  nextOrden: 1,
+  ordenDireccion: 'asc', // 'asc' (#1 -> #N) | 'desc' (recientes primero)
+  items: []
+};
+let barraTareasInicializada = false;
+let barraTareasActivaId = null;
+let barraTareasEditandoNotaId = null;
+let barraTareasFiltroSemaforo = 'todos'; // 'todos' | 'descalce' | 'conforme'
+let barraTareasFiltroEstado = 'todos';   // 'todos' | 'pendiente' | 'revisada' | 'planilla_descargada' | 'reclamada'
+let barraTareasFiltroTexto = '';
+let barraTareasColapsada = false;
+let barraTareasMobileAbierta = false;
+
+// Estado de la conciliación masiva por lote (Multi-PO)
+let lotePosEnEjecucion = false;
+let lotePosCancelado = false;
+let lotePosResultados = [];
+
+function setClaseSeguro(el, clase, activa) {
+  if (!el || !el.classList) return;
+  if (activa) {
+    if (typeof el.classList.add === 'function') el.classList.add(clase);
+  } else {
+    if (typeof el.classList.remove === 'function') el.classList.remove(clase);
+  }
+}
+
+function escapeHtmlBarraTareas(val) {
+  return String(val === null || val === undefined ? '' : val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function normalizarClavePoTarea(po) {
+  const raw = String(po || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!raw) return 'SIN_PO';
+  const digits = raw.replace(/^PO[-_]?/i, '').replace(/^OC[-_]?/i, '').replace(/^0+/, '');
+  return digits ? ('PO' + digits) : raw;
+}
+
+function formatearHoraCortaTarea(isoStr) {
+  if (!isoStr) return '';
+  try {
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return '';
+    const hoy = new Date();
+    const mismoDia = d.getFullYear() === hoy.getFullYear() &&
+      d.getMonth() === hoy.getMonth() &&
+      d.getDate() === hoy.getDate();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    if (mismoDia) return `${hh}:${mm}`;
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mo = String(d.getMonth() + 1).padStart(2, '0');
+    return `${dd}/${mo} ${hh}:${mm}`;
+  } catch (e) {
+    return '';
+  }
+}
+
+function clonarDatosSeguro(obj) {
+  if (obj === null || obj === undefined) return obj;
+  try {
+    return JSON.parse(JSON.stringify(obj));
+  } catch (e) {
+    return null;
+  }
+}
+
+function sanitizarListaDocsParaSnapshot(docs) {
+  if (!Array.isArray(docs)) return [];
+  return docs.map(d => {
+    if (!d || typeof d !== 'object') return d;
+    const copia = Object.assign({}, d);
+    // Evitar duplicar el árbol po_data dentro de cada factura del array (ahorra >90% de cuota localStorage)
+    delete copia.po_data;
+    delete copia.items;
+    return copia;
+  });
+}
+
+function construirSnapshotConciliacion(res, opts) {
+  const o = opts || {};
+  const poNum = String((res && (res.po_number || res.po_referencia)) || (o.poOverride && o.poOverride.po_order_id) || (wizardAssociatedPo && wizardAssociatedPo.po_order_id) || 'PO').trim();
+  const provNombre = String((res && res.proveedor_nombre) || (o.invOverride && o.invOverride.emisor && o.invOverride.emisor.razon_social) || (wizardSelectedInvoice && wizardSelectedInvoice.emisor && wizardSelectedInvoice.emisor.razon_social) || (o.poOverride && o.poOverride.supplier_name) || (wizardAssociatedPo && wizardAssociatedPo.supplier_name) || 'Proveedor').trim();
+  const provRut = String((res && res.proveedor_rut) || (o.invOverride && o.invOverride.emisor && o.invOverride.emisor.rut) || (wizardSelectedInvoice && wizardSelectedInvoice.emisor && wizardSelectedInvoice.emisor.rut) || '-').trim();
+  const almacen = String((res && res.almacen) || (o.poOverride && o.poOverride.warehouse_name) || (wizardAssociatedPo && wizardAssociatedPo.warehouse_name) || 'CH_36_CD_Chile (Sociedad 6202)').trim();
+
+  // Usar overrides explícitos (modo lote) o el contexto activo del wizard si coincide con esta conciliación
+  let invFuente;
+  if (o.invOverride) {
+    invFuente = o.invOverride;
+  } else if (wizardSelectedInvoice && (
+    String(wizardSelectedInvoice.folio || '') === String(res.folio_factura || '') ||
+    normalizarClavePoTarea(wizardAssociatedPo && wizardAssociatedPo.po_order_id) === normalizarClavePoTarea(poNum)
+  )) {
+    invFuente = wizardSelectedInvoice;
+  } else {
+    invFuente = {
+      folio: String(res.folio_factura || poNum),
+      fecha_emision: res.fecha_emision || '',
+      emisor: { rut: provRut, razon_social: provNombre },
+      totales: { total: Number(res.total_facturado_neto || 0) },
+      items: [],
+      is_consolidado: Array.isArray(res.invoices_source) && res.invoices_source.length > 1,
+      invoices_source: Array.isArray(res.invoices_source) ? res.invoices_source : []
+    };
+  }
+
+  let poFuente;
+  if (o.poOverride) {
+    poFuente = o.poOverride;
+  } else if (wizardAssociatedPo && normalizarClavePoTarea(wizardAssociatedPo.po_order_id) === normalizarClavePoTarea(poNum)) {
+    poFuente = wizardAssociatedPo;
+  } else {
+    poFuente = res.po_data || {
+      po_order_id: poNum,
+      warehouse_name: almacen,
+      supplier_name: provNombre,
+      order_status: 'RECEPCION_CERRADA',
+      po_found: true,
+      items: []
+    };
+  }
+
+  const invLimpia = clonarDatosSeguro(invFuente) || {};
+  invLimpia.invoices_source = sanitizarListaDocsParaSnapshot(invFuente.invoices_source || res.invoices_source || []);
+
+  const poLimpia = clonarDatosSeguro(poFuente) || { po_order_id: poNum, warehouse_name: almacen, supplier_name: provNombre, items: [] };
+
+  const resLimpio = clonarDatosSeguro(res) || {};
+  resLimpio.po_data = null; // Se rehidrata desde associatedPo al restaurar (cero duplicación en localStorage)
+  resLimpio.invoices_source = sanitizarListaDocsParaSnapshot(res.invoices_source || invFuente.invoices_source || []);
+
+  const usarDomP2 = !o.invOverride && !o.poOverride;
+  const leerTextoEl = (id) => {
+    if (!usarDomP2) return '';
+    const el = document.getElementById(id);
+    return el && typeof el.textContent === 'string' ? el.textContent.trim() : '';
+  };
+
+  const p2Meta = {
+    folioBadge: leerTextoEl('p2InvFolioBadge'),
+    fechaTexto: leerTextoEl('p2InvFecha'),
+    montoTexto: leerTextoEl('p2InvMontoNeto'),
+    itemsTexto: leerTextoEl('p2InvItemsCount'),
+    aforoTexto: leerTextoEl('p2InvAforoStatus') || 'SOCIEDAD 6202 DTE',
+    poBadgeTexto: leerTextoEl('p2PoAsociacionBadge'),
+    poOrdTexto: leerTextoEl('p2PoMontoOrdenado'),
+    poRecTexto: leerTextoEl('p2PoMontoRecepcionado'),
+    axDocId: invLimpia.ax_doc_id || invLimpia.id || ''
+  };
+
+  return {
+    selectedInvoice: invLimpia,
+    associatedPo: poLimpia,
+    reconResult: resLimpio,
+    p2Meta: p2Meta
+  };
+}
+
+function cargarEstadoBarraTareasDesdeStorage() {
+  try {
+    if (typeof localStorage === 'undefined' || !localStorage || typeof localStorage.getItem !== 'function') return;
+    const raw = localStorage.getItem(BARRA_TAREAS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.items)) {
+        const itemsValidos = parsed.items
+          .filter(it => it && it.id && it.po_number)
+          .map(it => {
+            if (typeof it.nota !== 'string') it.nota = '';
+            return it;
+          });
+        const maxOrdenExistente = itemsValidos.reduce((m, it) => Math.max(m, Number(it.orden) || 0), 0);
+        barraTareasState = {
+          version: 1,
+          nextOrden: Math.max(Number(parsed.nextOrden) || 1, maxOrdenExistente + 1),
+          ordenDireccion: parsed.ordenDireccion === 'desc' ? 'desc' : 'asc',
+          items: itemsValidos
+        };
+      }
+    }
+    const rawCollapsed = localStorage.getItem(BARRA_TAREAS_COLLAPSED_KEY);
+    if (rawCollapsed === '1' || rawCollapsed === 'true') {
+      barraTareasColapsada = true;
+    }
+  } catch (e) {
+    console.warn('No se pudo leer el historial local de tareas:', e);
+  }
+}
+
+function guardarEstadoBarraTareasEnStorage() {
+  if (typeof localStorage === 'undefined' || !localStorage || typeof localStorage.setItem !== 'function') return false;
+
+  // Limitar cantidad máxima manteniendo los más recientes
+  if (barraTareasState.items.length > BARRA_TAREAS_MAX_ITEMS) {
+    barraTareasState.items = barraTareasState.items.slice(barraTareasState.items.length - BARRA_TAREAS_MAX_ITEMS);
+  }
+
+  try {
+    localStorage.setItem(BARRA_TAREAS_STORAGE_KEY, JSON.stringify(barraTareasState));
+    return true;
+  } catch (e) {
+    // Manejo elegante de cuota llena (QuotaExceededError): compactar snapshots antiguos sin romper la sesión
+    try {
+      for (let i = 0; i < barraTareasState.items.length; i++) {
+        const item = barraTareasState.items[i];
+        if (item.id === barraTareasActivaId) continue;
+        if (item.snapshot) {
+          if (item.snapshot.associatedPo && Array.isArray(item.snapshot.associatedPo.items) && item.snapshot.associatedPo.items.length > 0) {
+            item.snapshot.associatedPo.items = [];
+          }
+          if (item.snapshot.selectedInvoice && Array.isArray(item.snapshot.selectedInvoice.items) && item.snapshot.selectedInvoice.items.length > 0) {
+            item.snapshot.selectedInvoice.items = [];
+          }
+        }
+        try {
+          localStorage.setItem(BARRA_TAREAS_STORAGE_KEY, JSON.stringify(barraTareasState));
+          return true;
+        } catch (eInner) { }
+      }
+      // Si sigue excediendo cuota, descartar tareas más antiguas hasta que quepa
+      while (barraTareasState.items.length > 1) {
+        const idxDrop = barraTareasState.items.findIndex(it => it.id !== barraTareasActivaId);
+        if (idxDrop === -1) break;
+        barraTareasState.items.splice(idxDrop, 1);
+        try {
+          localStorage.setItem(BARRA_TAREAS_STORAGE_KEY, JSON.stringify(barraTareasState));
+          return true;
+        } catch (eDrop) { }
+      }
+    } catch (eFatal) {
+      console.warn('Cuota localStorage excedida al guardar tareas:', eFatal);
+    }
+    return false;
+  }
+}
+
+/**
+ * Busca si una OC o folio ya cuenta con una conciliación guardada en la barra lateral.
+ * Se usa en la tabla de Etapa 1 para mostrar el distintivo "✓ #N" clicable.
+ */
+function buscarTareaEnBarraPorPoOFolio(poRaw, folioRaw) {
+  const items = barraTareasState.items || [];
+  if (items.length === 0) return null;
+
+  const poNorm = normalizarClavePoTarea(poRaw);
+  const folioClean = String(folioRaw || '').trim();
+
+  if (poNorm !== 'SIN_PO' && folioClean) {
+    const exactInv = items.find(it => it.key === `INV:${poNorm}:${folioClean}`);
+    if (exactInv) return exactInv;
+  }
+  if (poNorm !== 'SIN_PO') {
+    const exactPo = items.find(it => it.key === `PO:${poNorm}`);
+    if (exactPo) return exactPo;
+    const anyPo = items.find(it => normalizarClavePoTarea(it.po_number) === poNorm);
+    if (anyPo) return anyPo;
+  }
+  if (folioClean) {
+    const byFolio = items.find(it => String(it.folio_factura || '').trim() === folioClean);
+    if (byFolio) return byFolio;
+  }
+  return null;
+}
+
+function sincronizarBadgesEtapa1DesdeBarra() {
+  try {
+    if (typeof wizardCurrentStep !== 'undefined' && wizardCurrentStep === 1 &&
+      typeof renderTablaFacturasPaso1 === 'function' &&
+      typeof wizardFacturasFiltradas !== 'undefined' && Array.isArray(wizardFacturasFiltradas) && wizardFacturasFiltradas.length > 0) {
+      renderTablaFacturasPaso1(wizardFacturasFiltradas);
+    }
+  } catch (e) { }
+}
+
+function registrarConciliacionEnBarraTareas(res, opts) {
+  if (!res || typeof res !== 'object') return null;
+  const o = opts || {};
+
+  const poRaw = String(res.po_number || res.po_referencia || (o.poOverride && o.poOverride.po_order_id) || (wizardAssociatedPo && wizardAssociatedPo.po_order_id) || 'SIN-OC').trim();
+  const poNorm = normalizarClavePoTarea(poRaw);
+  const folioRaw = String(res.folio_factura || (o.invOverride && o.invOverride.folio) || (wizardSelectedInvoice && wizardSelectedInvoice.folio) || '-').trim();
+  const esConsolidado = Boolean(
+    (o.invOverride && o.invOverride.is_consolidado) ||
+    (!o.invOverride && wizardSelectedInvoice && wizardSelectedInvoice.is_consolidado) ||
+    /^consolidado/i.test(folioRaw) ||
+    (Array.isArray(res.invoices_source) && res.invoices_source.length > 1)
+  );
+  const cantDocs = (Array.isArray(res.invoices_source) && res.invoices_source.length > 0)
+    ? res.invoices_source.length
+    : 1;
+
+  const difMl = Math.round(Number(
+    res.dif_ml !== undefined ? res.dif_ml :
+    (res.diferencia_total_neta !== undefined ? res.diferencia_total_neta :
+      (Number(res.total_facturado_neto || 0) - Number(res.total_recepcionado_neto || 0)))
+  ) || 0);
+  const montoReclamar = Math.round(Number(res.total_monto_reclamar !== undefined ? res.total_monto_reclamar : Math.max(0, difMl)) || 0);
+  const semaforo = (montoReclamar > 0 || difMl > 0) ? 'descalce' : (difMl < 0 ? 'favorable' : 'conforme');
+
+  const lineas = Array.isArray(res.lineas) ? res.lineas : [];
+  const lineasDescalce = Number(res.lineas_con_descalce !== undefined ? res.lineas_con_descalce : lineas.filter(l => (Number(l.monto_reclamar || 0) > 0)).length) || 0;
+  const lineasConformes = Number(res.lineas_conformes !== undefined ? res.lineas_conformes : Math.max(0, lineas.length - lineasDescalce)) || 0;
+
+  const taskKey = esConsolidado ? `PO:${poNorm}` : `INV:${poNorm}:${folioRaw}`;
+  const nowIso = new Date().toISOString();
+  const snapshot = construirSnapshotConciliacion(res, o);
+
+  const folioCorto = esConsolidado
+    ? `${cantDocs} docs`
+    : (`Folio ${folioRaw}`);
+
+  const existente = barraTareasState.items.find(it => it.key === taskKey);
+  const planillaActual = (!o.invOverride && typeof ultimaPlanillaGenerada !== 'undefined' && ultimaPlanillaGenerada && (
+    normalizarClavePoTarea(ultimaPlanillaGenerada.po_number) === poNorm ||
+    String(ultimaPlanillaGenerada.name || '').toUpperCase().includes(poNorm)
+  )) ? clonarDatosSeguro(ultimaPlanillaGenerada) : null;
+
+  const corr3wm = (res.corroboracion_3wm && typeof res.corroboracion_3wm === 'object') ? res.corroboracion_3wm : null;
+  const corr3wmEstado = corr3wm ? (corr3wm.estado || null) : null;
+  const difMlSap3wm = (corr3wm && corr3wm.dif_ml_sap !== undefined && corr3wm.dif_ml_sap !== null) ? Math.round(Number(corr3wm.dif_ml_sap)) : null;
+  const brechaSap3wm = (corr3wm && corr3wm.brecha_clp !== undefined && corr3wm.brecha_clp !== null) ? Math.round(Number(corr3wm.brecha_clp)) : null;
+
+  let tareaObjetivo = null;
+  if (existente) {
+    // Actualizar conciliación existente preservando su número de orden (#N), estado y nota
+    existente.updated_at = nowIso;
+    existente.po_number = poRaw;
+    existente.folio_factura = folioRaw;
+    existente.folio_corto = folioCorto;
+    existente.proveedor_nombre = String(res.proveedor_nombre || existente.proveedor_nombre || 'Proveedor').trim();
+    existente.proveedor_rut = String(res.proveedor_rut || existente.proveedor_rut || '-').trim();
+    existente.almacen = String(res.almacen || existente.almacen || 'CH_36_CD_Chile (Sociedad 6202)').trim();
+    existente.es_consolidado = esConsolidado;
+    existente.cantidad_docs = cantDocs;
+    existente.total_facturado_neto = Math.round(Number(res.total_facturado_comparable || res.total_facturado_neto || 0) || 0);
+    existente.total_recepcionado_neto = Math.round(Number(res.total_recepcionado_oc || res.total_recepcionado_neto || 0) || 0);
+    existente.dif_ml = difMl;
+    existente.total_monto_reclamar = montoReclamar;
+    existente.lineas_total = lineas.length;
+    existente.lineas_con_descalce = lineasDescalce;
+    existente.lineas_conformes = lineasConformes;
+    existente.semaforo = semaforo;
+    if (corr3wmEstado) existente.corroboracion_3wm_estado = corr3wmEstado;
+    if (corr3wm) {
+      existente.dif_ml_sap_3wm = difMlSap3wm;
+      existente.brecha_sap_3wm = brechaSap3wm;
+    }
+    if (typeof existente.nota !== 'string') existente.nota = '';
+    if (planillaActual) existente.planilla_info = planillaActual;
+    existente.snapshot = snapshot;
+    tareaObjetivo = existente;
+  } else {
+    tareaObjetivo = {
+      id: 'tarea_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      key: taskKey,
+      orden: barraTareasState.nextOrden++,
+      timestamp: nowIso,
+      updated_at: nowIso,
+      po_number: poRaw,
+      folio_factura: folioRaw,
+      folio_corto: folioCorto,
+      proveedor_nombre: String(res.proveedor_nombre || (o.invOverride && o.invOverride.emisor && o.invOverride.emisor.razon_social) || (wizardSelectedInvoice && wizardSelectedInvoice.emisor && wizardSelectedInvoice.emisor.razon_social) || 'Proveedor').trim(),
+      proveedor_rut: String(res.proveedor_rut || (o.invOverride && o.invOverride.emisor && o.invOverride.emisor.rut) || (wizardSelectedInvoice && wizardSelectedInvoice.emisor && wizardSelectedInvoice.emisor.rut) || '-').trim(),
+      almacen: String(res.almacen || (o.poOverride && o.poOverride.warehouse_name) || (wizardAssociatedPo && wizardAssociatedPo.warehouse_name) || 'CH_36_CD_Chile (Sociedad 6202)').trim(),
+      es_consolidado: esConsolidado,
+      cantidad_docs: cantDocs,
+      total_facturado_neto: Math.round(Number(res.total_facturado_comparable || res.total_facturado_neto || 0) || 0),
+      total_recepcionado_neto: Math.round(Number(res.total_recepcionado_oc || res.total_recepcionado_neto || 0) || 0),
+      dif_ml: difMl,
+      total_monto_reclamar: montoReclamar,
+      lineas_total: lineas.length,
+      lineas_con_descalce: lineasDescalce,
+      lineas_conformes: lineasConformes,
+      semaforo: semaforo,
+      corroboracion_3wm_estado: corr3wmEstado,
+      dif_ml_sap_3wm: difMlSap3wm,
+      brecha_sap_3wm: brechaSap3wm,
+      estado_gestion: 'pendiente',
+      nota: '',
+      planilla_info: planillaActual,
+      snapshot: snapshot
+    };
+    barraTareasState.items.push(tareaObjetivo);
+  }
+
+  if (o.activar !== false) {
+    barraTareasActivaId = tareaObjetivo.id;
+  }
+  guardarEstadoBarraTareasEnStorage();
+  renderBarraTareasLateral();
+  sincronizarBadgesEtapa1DesdeBarra();
+  return tareaObjetivo;
+}
+
+function poblarTarjetaPaso2DesdeSnapshot(inv, po, res, p2Meta) {
+  const esConsol = Boolean(inv && inv.is_consolidado);
+  const docs = (inv && Array.isArray(inv.invoices_source) && inv.invoices_source.length > 0)
+    ? inv.invoices_source
+    : (res && Array.isArray(res.invoices_source) ? res.invoices_source : []);
+
+  const esNcDoc = (d) => Boolean(d && (d.es_nc || d.is_nc || d.tipo_dte === 'CL61' || d.tipo_dte === 'NC' || String(d.tipo_documento || '').includes('Crédito')));
+  const countNcs = docs.filter(esNcDoc).length;
+  const countFacs = Math.max(0, docs.length - countNcs);
+
+  const folioStr = String((inv && inv.folio) || (res && res.folio_factura) || '-');
+  const provStr = String((inv && inv.emisor && inv.emisor.razon_social) || (res && res.proveedor_nombre) || 'Proveedor');
+  const rutStr = String((inv && inv.emisor && inv.emisor.rut) || (res && res.proveedor_rut) || '-');
+  const poNumStr = String((po && po.po_order_id) || (res && res.po_number) || '-');
+  const almStr = String((po && po.warehouse_name) || (res && res.almacen) || 'CH_36_CD_Chile (Sociedad 6202)');
+  const totFac = Math.round(Number((res && (res.total_facturado_comparable || res.total_facturado_neto)) || (inv && inv.totales && inv.totales.total) || 0) || 0);
+  const totRec = Math.round(Number((res && (res.total_recepcionado_oc || res.total_recepcionado_neto)) || 0) || 0);
+  const difMl = Math.round(Number((res && res.dif_ml !== undefined) ? res.dif_ml : (totFac - totRec)) || 0);
+  const aforoTxt = (p2Meta && p2Meta.aforoTexto) ? p2Meta.aforoTexto : 'SOCIEDAD 6202 DTE';
+
+  const setText = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+
+  setText('p2InvFolioBadge', (p2Meta && p2Meta.folioBadge) || (esConsol
+    ? (countNcs > 0 ? `${countFacs} Facturas + ${countNcs} NCs Deducidas` : `${docs.length || 1} Facturas Consolidadas`)
+    : `Folio ${folioStr}`));
+  setText('p2InvProveedor', provStr);
+  setText('p2InvRut', rutStr);
+  setText('p2InvFecha', (p2Meta && p2Meta.fechaTexto) || (esConsol ? `${docs.length || 1} Documentos Emitidos` : String((inv && inv.fecha_emision) || (res && res.fecha_emision) || '-')));
+  setText('p2InvMontoNeto', (p2Meta && p2Meta.montoTexto) || `$${totFac.toLocaleString('es-CL')} CLP`);
+  setText('p2InvItemsCount', (p2Meta && p2Meta.itemsTexto) || (esConsol
+    ? `${docs.length || 1} documentos asociados a esta OC`
+    : `${(res && Array.isArray(res.lineas)) ? res.lineas.length : 0} productos facturados`));
+  setText('p2InvAforoStatus', aforoTxt);
+
+  const p2Axteroid = document.getElementById('p2InvAxteroidDocId');
+  if (p2Axteroid) {
+    const docIdStr = String((p2Meta && p2Meta.axDocId) || (inv && (inv.ax_doc_id || inv.id)) || ('do_axteroid_' + poNumStr));
+    p2Axteroid.innerHTML = `
+      <span class="badge badge-success" style="font-size:0.75rem; padding:3px 8px;">🛡️ Respaldo Axteroid DTE</span>
+      <span style="font-size:0.75rem; color:var(--accent-cyan); font-family:var(--font-mono); margin-left:6px;">${escapeHtmlBarraTareas(docIdStr.slice(0, 16))}</span>
+    `;
+  }
+
+  const btnPdf = document.getElementById('btnP2VerPdfAxteroid');
+  if (btnPdf) {
+    btnPdf.onclick = () => {
+      const docId = wizardSelectedInvoice ? (wizardSelectedInvoice.ax_doc_id || wizardSelectedInvoice.id || (docs[0] && docs[0].ax_doc_id) || ('do_' + folioStr)) : null;
+      if (docId) {
+        showToast('Descargando PDF oficial de Axteroid...', 'info');
+        descargarPdf(docId);
+      } else {
+        showToast('No se encontró el ID de documento en Axteroid.', 'warning');
+      }
+    };
+  }
+
+  const btnXml = document.getElementById('btnP2VerXmlAxteroid');
+  if (btnXml) {
+    btnXml.onclick = () => {
+      showToast('Documento DTE respaldado con XML legal del SII archivado en Axteroid (Sociedad 6202).', 'info');
+    };
+  }
+
+  setText('p2PoNumero', poNumStr);
+  setText('p2PoAlmacen', almStr);
+  setText('p2PoMontoOrdenado', (p2Meta && p2Meta.poOrdTexto) || `$${totFac.toLocaleString('es-CL')} CLP`);
+  setText('p2PoMontoRecepcionado', (p2Meta && p2Meta.poRecTexto) || `$${totRec.toLocaleString('es-CL')} CLP`);
+
+  const p2PoBadge = document.getElementById('p2PoAsociacionBadge');
+  if (p2PoBadge) {
+    p2PoBadge.className = 'badge badge-success';
+    p2PoBadge.textContent = (p2Meta && p2Meta.poBadgeTexto) || `🟢 Vinculada a OC ${poNumStr}`;
+  }
+
+  const p2Banner = document.getElementById('p2BannerAforoInfo');
+  if (p2Banner) {
+    const signo = difMl > 0 ? '+$' : (difMl < 0 ? '-$' : '$');
+    p2Banner.innerHTML = `
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span style="font-size:1.6rem;">📦</span>
+        <div>
+          <div style="font-weight:700; color:var(--text-primary); font-size:0.88rem;">
+            Conciliación restaurada: ${escapeHtmlBarraTareas(poNumStr)} (${escapeHtmlBarraTareas(esConsol ? `${docs.length || 1} documentos` : `Folio ${folioStr}`)})
+          </div>
+          <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:2px;">
+            Proveedor: <strong>${escapeHtmlBarraTareas(provStr)}</strong> &bull; Condición: <strong>${escapeHtmlBarraTareas(aforoTxt)}</strong> &bull; Almacén: <strong>${escapeHtmlBarraTareas(almStr)}</strong>.<br>
+            Monto Referencia OC: <strong>$${totFac.toLocaleString('es-CL')} CLP</strong> &bull; Recepcionado Bodega: <strong>$${totRec.toLocaleString('es-CL')} CLP</strong> &bull; <strong>Dif ML:</strong> <strong>${signo}${Math.abs(difMl).toLocaleString('es-CL')} CLP</strong>.
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function abrirTareaDesdeBarraLateral(taskId) {
+  const tarea = barraTareasState.items.find(it => it.id === taskId);
+  if (!tarea || !tarea.snapshot || !tarea.snapshot.reconResult) {
+    showToast('Esta tarea no contiene detalle guardado para restaurar.', 'warning');
+    return;
+  }
+
+  const snapInv = clonarDatosSeguro(tarea.snapshot.selectedInvoice) || {
+    folio: tarea.folio_factura,
+    emisor: { rut: tarea.proveedor_rut, razon_social: tarea.proveedor_nombre },
+    totales: { total: tarea.total_facturado_neto },
+    items: [],
+    is_consolidado: tarea.es_consolidado
+  };
+  const snapPo = clonarDatosSeguro(tarea.snapshot.associatedPo) || {
+    po_order_id: tarea.po_number,
+    warehouse_name: tarea.almacen,
+    supplier_name: tarea.proveedor_nombre,
+    items: []
+  };
+  const snapRes = clonarDatosSeguro(tarea.snapshot.reconResult);
+  snapRes.po_data = snapPo;
+  if (!Array.isArray(snapRes.invoices_source) && Array.isArray(snapInv.invoices_source)) {
+    snapRes.invoices_source = snapInv.invoices_source;
+  }
+
+  wizardSelectedInvoice = snapInv;
+  wizardAssociatedPo = snapPo;
+  ultimaPlanillaGenerada = tarea.planilla_info ? clonarDatosSeguro(tarea.planilla_info) : null;
+  barraTareasActivaId = tarea.id;
+
+  const txtFiltroSku = document.getElementById('txtFiltroSkuPaso3');
+  if (txtFiltroSku) txtFiltroSku.value = '';
+
+  poblarTarjetaPaso2DesdeSnapshot(snapInv, snapPo, snapRes, tarea.snapshot.p2Meta);
+  renderizarPaso3Completo(snapRes, { desdeHistorial: true });
+
+  // Cerrar cajón automáticamente en tablet/móvil al reabrir una tarea
+  if (barraTareasMobileAbierta) {
+    cerrarDrawerMobileBarraTareas();
+  }
+
+  showToast(`Conciliación #${tarea.orden} (${tarea.po_number}) restaurada sin re-consultar BigQuery.`, 'info');
+}
+
+function cambiarEstadoTareaBarraLateral(taskId, nuevoEstado) {
+  const valido = TAREA_ESTADOS_GESTION.some(e => e.id === nuevoEstado);
+  if (!valido) return;
+  const tarea = barraTareasState.items.find(it => it.id === taskId);
+  if (!tarea) return;
+  tarea.estado_gestion = nuevoEstado;
+  tarea.updated_at = new Date().toISOString();
+  guardarEstadoBarraTareasEnStorage();
+  renderBarraTareasLateral();
+}
+
+function editarNotaTareaBarraLateral(taskId, textoNota) {
+  const tarea = barraTareasState.items.find(it => it.id === taskId);
+  if (!tarea) return null;
+  const limpio = String(textoNota === null || textoNota === undefined ? '' : textoNota).trim().slice(0, 280);
+  tarea.nota = limpio;
+  tarea.updated_at = new Date().toISOString();
+  barraTareasEditandoNotaId = null;
+  guardarEstadoBarraTareasEnStorage();
+  renderBarraTareasLateral();
+  if (typeof showToast === 'function') {
+    showToast(limpio ? `Nota guardada en tarea #${tarea.orden} (${tarea.po_number}).` : `Nota eliminada en tarea #${tarea.orden}.`, 'info');
+  }
+  return tarea;
+}
+
+function abrirEditorNotaTarea(taskId) {
+  barraTareasEditandoNotaId = (barraTareasEditandoNotaId === taskId) ? null : taskId;
+  renderBarraTareasLateral();
+  if (barraTareasEditandoNotaId) {
+    const inp = document.getElementById('inpNotaTareaActiva');
+    if (inp && typeof inp.focus === 'function') {
+      inp.focus();
+      if (typeof inp.select === 'function') inp.select();
+    }
+  }
+}
+
+function marcarPlanillaGeneradaEnTareaActiva(planillaInfo) {
+  let tarea = barraTareasActivaId ? barraTareasState.items.find(it => it.id === barraTareasActivaId) : null;
+  if (!tarea && typeof wizardReconResult !== 'undefined' && wizardReconResult) {
+    const poNorm = normalizarClavePoTarea(wizardReconResult.po_number || (wizardAssociatedPo && wizardAssociatedPo.po_order_id));
+    tarea = barraTareasState.items.find(it => normalizarClavePoTarea(it.po_number) === poNorm);
+  }
+  if (!tarea) return;
+
+  if (planillaInfo && typeof planillaInfo === 'object') {
+    tarea.planilla_info = clonarDatosSeguro(planillaInfo);
+  }
+  if (tarea.estado_gestion === 'pendiente' || tarea.estado_gestion === 'revisada') {
+    tarea.estado_gestion = 'planilla_descargada';
+  }
+  tarea.updated_at = new Date().toISOString();
+  guardarEstadoBarraTareasEnStorage();
+  renderBarraTareasLateral();
+}
+
+function eliminarTareaBarraLateral(taskId) {
+  const idx = barraTareasState.items.findIndex(it => it.id === taskId);
+  if (idx === -1) return;
+  const eliminada = barraTareasState.items.splice(idx, 1)[0];
+  if (barraTareasActivaId === taskId) {
+    barraTareasActivaId = null;
+  }
+  if (barraTareasEditandoNotaId === taskId) {
+    barraTareasEditandoNotaId = null;
+  }
+  guardarEstadoBarraTareasEnStorage();
+  renderBarraTareasLateral();
+  sincronizarBadgesEtapa1DesdeBarra();
+  showToast(`Tarea #${eliminada.orden} (${eliminada.po_number}) eliminada de la barra lateral.`, 'info');
+}
+
+function limpiarBarraTareasLateral() {
+  if (!barraTareasState.items || barraTareasState.items.length === 0) return;
+  const confirmar = (typeof window !== 'undefined' && typeof window.confirm === 'function')
+    ? window.confirm(`¿Limpiar las ${barraTareasState.items.length} conciliaciones guardadas en la barra lateral?`)
+    : true;
+  if (!confirmar) return;
+
+  barraTareasState.items = [];
+  barraTareasState.nextOrden = 1;
+  barraTareasActivaId = null;
+  barraTareasEditandoNotaId = null;
+  guardarEstadoBarraTareasEnStorage();
+  renderBarraTareasLateral();
+  sincronizarBadgesEtapa1DesdeBarra();
+  showToast('Historial local de tareas conciliadas limpiado.', 'info');
+}
+
+// =========================================================================
+// EXPORTACIÓN RESUMEN DE SESIÓN (.XLSX / .CSV) Y RESPALDO PORTABLE (.JSON)
+// =========================================================================
+function obtenerEtiquetaEstadoTarea(estadoId) {
+  const found = TAREA_ESTADOS_GESTION.find(e => e.id === estadoId);
+  return found ? found.label : 'Pendiente';
+}
+
+function construirFilasResumenBarraTareas(itemsInput) {
+  const lista = Array.isArray(itemsInput) ? itemsInput.slice() : (barraTareasState.items || []).slice();
+  lista.sort((a, b) => {
+    const diff = (Number(a.orden) || 0) - (Number(b.orden) || 0);
+    return barraTareasState.ordenDireccion === 'desc' ? -diff : diff;
+  });
+
+  return lista.map(it => ({
+    Orden: Number(it.orden) || 0,
+    OC: String(it.po_number || ''),
+    Modo: it.es_consolidado ? 'Consolidado PO' : 'Individual',
+    Documentos: String(it.folio_factura || it.folio_corto || ''),
+    Proveedor: String(it.proveedor_nombre || ''),
+    RUT: String(it.proveedor_rut || ''),
+    Almacen: String(it.almacen || ''),
+    Facturado_Neto_CLP: Math.round(Number(it.total_facturado_neto) || 0),
+    Recepcionado_CLP: Math.round(Number(it.total_recepcionado_neto) || 0),
+    Dif_ML_CLP: Math.round(Number(it.dif_ml) || 0),
+    Dif_ML_SAP_3WM_CLP: (it.dif_ml_sap_3wm !== undefined && it.dif_ml_sap_3wm !== null) ? Math.round(Number(it.dif_ml_sap_3wm)) : '',
+    Corroboracion_SAP_3WM: it.corroboracion_3wm_estado === 'CORROBORADO_OK'
+      ? 'Cuadrado SAP 3WM'
+      : (it.corroboracion_3wm_estado === 'DIVERGENCIA_ACEPTADA'
+        ? 'Advertencia: Divergencia aceptada'
+        : (it.corroboracion_3wm_estado === 'SIN_3WM_ACEPTADA' ? 'Advertencia: Sin registro 3WM' : 'Sin dato')),
+    Reclamo_NC_CLP: Math.round(Number(it.total_monto_reclamar) || 0),
+    SKUs_Total: Number(it.lineas_total) || 0,
+    SKUs_Descalce: Number(it.lineas_con_descalce) || 0,
+    Semaforo: it.semaforo === 'descalce' ? 'Descalce' : (it.semaforo === 'favorable' ? 'Favorable' : 'Conforme'),
+    Estado_Gestion: obtenerEtiquetaEstadoTarea(it.estado_gestion),
+    Nota: String(it.nota || ''),
+    Planilla_Sheets: (it.planilla_info && it.planilla_info.url) ? String(it.planilla_info.url) : '',
+    Actualizado: String(it.updated_at || it.timestamp || '')
+  }));
+}
+
+function sanitizarCeldaCsvSeguro(val) {
+  const s = String(val === null || val === undefined ? '' : val);
+  const protegido = /^[=+\-@\t\r]/.test(s) ? ("'" + s) : s;
+  return '"' + protegido.replace(/"/g, '""') + '"';
+}
+
+function construirCsvResumenBarraTareas(itemsInput) {
+  const filas = construirFilasResumenBarraTareas(itemsInput);
+  const cols = [
+    'Orden', 'OC', 'Modo', 'Documentos', 'Proveedor', 'RUT', 'Almacen',
+    'Facturado_Neto_CLP', 'Recepcionado_CLP', 'Dif_ML_CLP', 'Dif_ML_SAP_3WM_CLP', 'Corroboracion_SAP_3WM', 'Reclamo_NC_CLP',
+    'SKUs_Total', 'SKUs_Descalce', 'Semaforo', 'Estado_Gestion', 'Nota',
+    'Planilla_Sheets', 'Actualizado'
+  ];
+  const numericCols = new Set(['Orden', 'Facturado_Neto_CLP', 'Recepcionado_CLP', 'Dif_ML_CLP', 'Reclamo_NC_CLP', 'SKUs_Total', 'SKUs_Descalce']);
+  const lines = [cols.join(';')];
+  filas.forEach(row => {
+    lines.push(cols.map(c => {
+      if (c === 'Dif_ML_SAP_3WM_CLP') return row[c] === '' ? '' : String(row[c]);
+      return numericCols.has(c) ? String(row[c]) : sanitizarCeldaCsvSeguro(row[c]);
+    }).join(';'));
+  });
+  return '\uFEFF' + lines.join('\r\n');
+}
+
+function exportarResumenSesionBarraTareas() {
+  const items = barraTareasState.items || [];
+  if (items.length === 0) {
+    showToast('No hay conciliaciones guardadas para exportar.', 'warning');
+    return;
+  }
+
+  const fechaStr = new Date().toISOString().slice(0, 10);
+  const filas = construirFilasResumenBarraTareas(items);
+
+  if (typeof XLSX !== 'undefined' && XLSX && XLSX.utils && typeof XLSX.writeFile === 'function') {
+    try {
+      const sum = (key) => filas.reduce((acc, r) => acc + (Number(r[key]) || 0), 0);
+      const filasConTotal = filas.concat([{
+        Orden: '',
+        OC: 'TOTAL SESIÓN',
+        Modo: `${filas.length} tareas`,
+        Documentos: '',
+        Proveedor: '',
+        RUT: '',
+        Almacen: '',
+        Facturado_Neto_CLP: sum('Facturado_Neto_CLP'),
+        Recepcionado_CLP: sum('Recepcionado_CLP'),
+        Dif_ML_CLP: sum('Dif_ML_CLP'),
+        Dif_ML_SAP_3WM_CLP: '',
+        Corroboracion_SAP_3WM: '',
+        Reclamo_NC_CLP: sum('Reclamo_NC_CLP'),
+        SKUs_Total: sum('SKUs_Total'),
+        SKUs_Descalce: sum('SKUs_Descalce'),
+        Semaforo: '',
+        Estado_Gestion: '',
+        Nota: '',
+        Planilla_Sheets: '',
+        Actualizado: new Date().toISOString()
+      }]);
+
+      const ws = XLSX.utils.json_to_sheet(filasConTotal);
+      ws['!cols'] = [
+        { wch: 7 }, { wch: 13 }, { wch: 15 }, { wch: 22 }, { wch: 28 }, { wch: 13 }, { wch: 26 },
+        { wch: 18 }, { wch: 18 }, { wch: 15 }, { wch: 17 }, { wch: 28 }, { wch: 16 }, { wch: 11 }, { wch: 14 },
+        { wch: 12 }, { wch: 20 }, { wch: 30 }, { wch: 32 }, { wch: 22 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Resumen_Conciliaciones');
+      XLSX.writeFile(wb, `Resumen_Conciliaciones_Dmarts_${fechaStr}.xlsx`);
+      showToast(`Resumen de ${filas.length} conciliación(es) exportado a Excel (.xlsx).`, 'success');
+      return;
+    } catch (eXlsx) {
+      console.warn('Fallback a CSV por error en exportación XLSX:', eXlsx);
+    }
+  }
+
+  const csv = construirCsvResumenBarraTareas(items);
+  descargarTextoComoArchivo(`Resumen_Conciliaciones_Dmarts_${fechaStr}.csv`, csv, 'text/csv;charset=utf-8;');
+  showToast(`Resumen de ${filas.length} conciliación(es) exportado a CSV.`, 'success');
+}
+
+function construirPayloadBackupBarraTareas() {
+  return {
+    app: 'peya_dmarts_conciliador',
+    schema_version: 1,
+    exported_at: new Date().toISOString(),
+    nextOrden: barraTareasState.nextOrden,
+    ordenDireccion: barraTareasState.ordenDireccion,
+    items: clonarDatosSeguro(barraTareasState.items) || []
+  };
+}
+
+function exportarBackupJsonBarraTareas() {
+  const items = barraTareasState.items || [];
+  if (items.length === 0) {
+    showToast('No hay conciliaciones guardadas para respaldar.', 'warning');
+    return;
+  }
+  const fechaStr = new Date().toISOString().slice(0, 10);
+  const payload = construirPayloadBackupBarraTareas();
+  descargarTextoComoArchivo(
+    `Respaldo_Tareas_Conciliacion_${fechaStr}.json`,
+    JSON.stringify(payload, null, 2),
+    'application/json;charset=utf-8;'
+  );
+  showToast(`Respaldo JSON descargado (${items.length} tareas).`, 'success');
+}
+
+function importarBackupJsonBarraTareas(rawInput, opts) {
+  const o = opts || {};
+  let parsed = rawInput;
+  if (typeof rawInput === 'string') {
+    try {
+      parsed = JSON.parse(rawInput);
+    } catch (e) {
+      return { ok: false, error: 'El archivo no contiene JSON válido.' };
+    }
+  }
+  if (!parsed || !Array.isArray(parsed.items)) {
+    return { ok: false, error: 'Formato de respaldo inválido: falta la lista de tareas.' };
+  }
+
+  const validEstados = new Set(TAREA_ESTADOS_GESTION.map(e => e.id));
+  const candidatos = parsed.items.filter(it => it && typeof it === 'object' && it.po_number);
+  if (candidatos.length === 0) {
+    return { ok: false, error: 'El respaldo no contiene tareas válidas para importar.' };
+  }
+
+  if (o.replace === true) {
+    barraTareasState.items = [];
+    barraTareasState.nextOrden = 1;
+    barraTareasActivaId = null;
+  }
+
+  let imported = 0;
+  let updated = 0;
+  candidatos.forEach(rawItem => {
+    const copia = clonarDatosSeguro(rawItem);
+    if (!copia) return;
+    const poNorm = normalizarClavePoTarea(copia.po_number);
+    const folioStr = String(copia.folio_factura || '-').trim();
+    copia.key = copia.key || (copia.es_consolidado ? `PO:${poNorm}` : `INV:${poNorm}:${folioStr}`);
+    copia.id = copia.id || ('tarea_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+    copia.estado_gestion = validEstados.has(copia.estado_gestion) ? copia.estado_gestion : 'pendiente';
+    copia.nota = typeof copia.nota === 'string' ? copia.nota.slice(0, 280) : '';
+
+    const idxEx = barraTareasState.items.findIndex(it => it.key === copia.key);
+    if (idxEx >= 0) {
+      const ordenPrev = barraTareasState.items[idxEx].orden;
+      copia.orden = ordenPrev;
+      barraTareasState.items[idxEx] = copia;
+      updated++;
+    } else {
+      const ordNum = Number(copia.orden);
+      const ocupado = barraTareasState.items.some(it => Number(it.orden) === ordNum);
+      copia.orden = (ordNum > 0 && !ocupado && o.replace === true) ? ordNum : barraTareasState.nextOrden++;
+      barraTareasState.items.push(copia);
+      imported++;
+    }
+  });
+
+  const maxOrd = barraTareasState.items.reduce((m, it) => Math.max(m, Number(it.orden) || 0), 0);
+  barraTareasState.nextOrden = Math.max(barraTareasState.nextOrden, maxOrd + 1);
+  if (parsed.ordenDireccion === 'asc' || parsed.ordenDireccion === 'desc') {
+    barraTareasState.ordenDireccion = parsed.ordenDireccion;
+  }
+
+  guardarEstadoBarraTareasEnStorage();
+  renderBarraTareasLateral();
+  sincronizarBadgesEtapa1DesdeBarra();
+  return { ok: true, imported: imported, updated: updated, total: barraTareasState.items.length };
+}
+
+// =========================================================================
+// CONCILIACIÓN POR LOTE (MULTI-PO SECUENCIAL -> BARRA DE TAREAS)
+// =========================================================================
+function parsearListaPosLote(rawText) {
+  const txt = String(rawText || '').trim();
+  if (!txt) return { pos: [], truncated: false, totalDetected: 0 };
+
+  const tokens = txt.split(/[\r\n,;\t ]+/).map(t => t.trim()).filter(Boolean);
+  const seen = new Set();
+  const pos = [];
+
+  for (let i = 0; i < tokens.length; i++) {
+    const clean = tokens[i].toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    const match = clean.match(/^(?:PO|OC)?[-_]?0*(\d{4,12})$/);
+    if (!match) continue;
+    const norm = 'PO' + match[1];
+    if (!seen.has(norm)) {
+      seen.add(norm);
+      pos.push(norm);
+    }
+  }
+
+  const truncated = pos.length > BARRA_TAREAS_LOTE_MAX_POS;
+  return {
+    pos: truncated ? pos.slice(0, BARRA_TAREAS_LOTE_MAX_POS) : pos,
+    truncated: truncated,
+    totalDetected: pos.length
+  };
+}
+
+function abrirModalLotePos() {
+  const modal = document.getElementById('modalLotePos');
+  if (!modal) return;
+  setClaseSeguro(modal, 'active', true);
+  actualizarVistaPreviaLotePos();
+  const txt = document.getElementById('txtLotePosInput');
+  if (txt && typeof txt.focus === 'function') txt.focus();
+}
+
+function cerrarModalLotePos() {
+  if (lotePosEnEjecucion) {
+    lotePosCancelado = true;
+  }
+  const modal = document.getElementById('modalLotePos');
+  if (modal) setClaseSeguro(modal, 'active', false);
+}
+
+function actualizarVistaPreviaLotePos() {
+  const txt = document.getElementById('txtLotePosInput');
+  const lbl = document.getElementById('lblLotePosCount');
+  const btn = document.getElementById('btnIniciarLotePos');
+  const parsed = parsearListaPosLote(txt ? txt.value : '');
+  if (lbl) {
+    lbl.textContent = parsed.truncated
+      ? `${parsed.pos.length} de ${parsed.totalDetected} POs (máx. ${BARRA_TAREAS_LOTE_MAX_POS} por lote)`
+      : `${parsed.pos.length} PO(s) lista(s)`;
+  }
+  if (btn && !lotePosEnEjecucion) {
+    btn.disabled = (parsed.pos.length === 0);
+  }
+}
+
+function renderProgresoLotePos() {
+  const listEl = document.getElementById('listaProgresoLotePos');
+  const barEl = document.getElementById('barraProgresoLotePosFill');
+  const lblProg = document.getElementById('lblProgresoLotePosResumen');
+  if (!listEl) return;
+
+  const total = lotePosResultados.length;
+  const done = lotePosResultados.filter(r => r.status === 'ok' || r.status === 'warn' || r.status === 'error').length;
+  const okCnt = lotePosResultados.filter(r => r.status === 'ok').length;
+  const warnCnt = lotePosResultados.filter(r => r.status === 'warn').length;
+  const errCnt = lotePosResultados.filter(r => r.status === 'error').length;
+
+  if (barEl) {
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    barEl.style.width = pct + '%';
+  }
+  if (lblProg) {
+    lblProg.textContent = `${done} / ${total} procesadas · ${okCnt} cuadradas 3WM · ${warnCnt} con adv. 3WM · ${errCnt} error`;
+  }
+
+  listEl.innerHTML = lotePosResultados.map((item, idx) => {
+    let badgeHtml = '<span class="badge badge-secondary">En cola</span>';
+    if (item.status === 'running') {
+      badgeHtml = '<span class="badge badge-info">Consultando...</span>';
+    } else if (item.status === 'ok') {
+      const dif = Math.round(Number(item.dif_ml) || 0);
+      const difTxt = dif > 0 ? `+$${dif.toLocaleString('es-CL')}` : (dif < 0 ? `-$${Math.abs(dif).toLocaleString('es-CL')}` : '$0 OK');
+      const cls = dif > 0 ? 'badge-danger' : 'badge-success';
+      badgeHtml = `
+        <span class="badge ${cls} font-mono">#${Number(item.orden) || 0} · ${escapeHtmlBarraTareas(difTxt)} · ✓ 3WM</span>
+        <button type="button" class="btn btn-secondary btn-sm lote-open-btn" data-open-task-id="${escapeHtmlBarraTareas(item.taskId || '')}">Abrir</button>
+      `;
+    } else if (item.status === 'warn') {
+      badgeHtml = `
+        <span class="badge badge-warning font-mono" title="${escapeHtmlBarraTareas(item.warnMsg || '')}">⚠ Revisar 3WM</span>
+        <button type="button" class="btn btn-secondary btn-sm lote-open-btn" data-review-lote-idx="${idx}">Revisar</button>
+      `;
+    } else if (item.status === 'error') {
+      badgeHtml = `<span class="badge badge-warning" title="${escapeHtmlBarraTareas(item.error || '')}">Error</span>`;
+    } else if (item.status === 'cancelled') {
+      badgeHtml = '<span class="badge badge-secondary">Cancelada</span>';
+    }
+
+    return `
+      <div class="lote-po-row status-${escapeHtmlBarraTareas(item.status)}">
+        <div class="lote-po-main">
+          <span class="font-mono lote-po-code">${escapeHtmlBarraTareas(item.po)}</span>
+          <span class="lote-po-meta">${escapeHtmlBarraTareas(item.detail || '')}</span>
+        </div>
+        <div class="lote-po-right">${badgeHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function construirResultadoDesdeRespuestaLote(poNumber, data) {
+  const recon = (data && data.reconciliacion) || {};
+  const resumen = recon.resumen || {};
+  const poInfo = (data && data.po_info) || { po_order_id: poNumber, warehouse_name: 'CH_36_CD_Chile (Sociedad 6202)', items: [] };
+  const fac = (data && data.factura) || {};
+  const invoices = Array.isArray(data && data.invoices) ? data.invoices : [];
+  const lineasRaw = Array.isArray(recon.lineas) ? recon.lineas : [];
+  const lineas = (typeof normalizarLineasAuditoria === 'function') ? normalizarLineasAuditoria(lineasRaw) : lineasRaw;
+
+  const provNombre = resumen.proveedor_nombre || (fac.emisor && fac.emisor.razon_social) || poInfo.supplier_name || 'Proveedor';
+  const provRut = resumen.proveedor_rut || (fac.emisor && fac.emisor.rut) || poInfo.supplier_tax_id || '-';
+  const almacen = resumen.almacen || poInfo.warehouse_name || 'CH_36_CD_Chile (Sociedad 6202)';
+  const foliosStr = invoices.length > 1
+    ? `CONSOLIDADO (${invoices.length} Docs)`
+    : (resumen.folio_factura || (invoices[0] && invoices[0].folio) || fac.folio || poNumber);
+
+  const totFacNeto = Number(resumen.total_facturado_neto || (fac.totales && fac.totales.neto) || 0);
+  const totRecNeto = Number(resumen.total_recepcionado_neto || 0);
+  const difMl = (resumen.dif_ml !== undefined && resumen.dif_ml !== null) ? Number(resumen.dif_ml) : (totFacNeto - totRecNeto);
+
+  const res = Object.assign({}, resumen, {
+    folio_factura: foliosStr,
+    proveedor_rut: provRut,
+    proveedor_nombre: provNombre,
+    fecha_emision: resumen.fecha_emision || fac.fecha_emision || '',
+    po_number: resumen.po_referencia || poInfo.po_order_id || poNumber,
+    almacen: almacen,
+    total_facturado_neto: totFacNeto,
+    total_recepcionado_neto: totRecNeto,
+    monto_referencia_oc: totFacNeto,
+    total_oc_ordenado: totFacNeto,
+    dif_ml: difMl,
+    total_monto_reclamar: Number(resumen.total_monto_a_reclamar !== undefined ? resumen.total_monto_a_reclamar : Math.max(0, difMl)),
+    lineas: lineas,
+    items_oc_no_facturados: recon.items_oc_no_facturados || [],
+    po_data: poInfo,
+    invoices_source: invoices
+  });
+
+  res.lineas_conformes = res.lineas.filter(l => (Number(l.monto_reclamar) || 0) === 0).length;
+  res.lineas_con_descalce = res.lineas.filter(l => (Number(l.monto_reclamar) || 0) > 0).length;
+  res.total_descalce_precio = res.lineas.reduce((s, l) => s + (Number(l.monto_nc_precio) || 0), 0);
+  res.total_faltante_recepcion = res.lineas.reduce((s, l) => s + (Number(l.monto_nc_cantidad) || 0), 0);
+  res.total_no_en_oc = res.lineas.filter(l => l.estado === 'NO_EN_OC').reduce((s, l) => s + (Number(l.monto_reclamar) || 0), 0);
+
+  const invOverride = {
+    folio: foliosStr,
+    fecha_emision: res.fecha_emision,
+    emisor: { rut: provRut, razon_social: provNombre },
+    totales: { total: totFacNeto },
+    items: Array.isArray(fac.items) ? fac.items : [],
+    is_consolidado: true,
+    invoices_source: invoices
+  };
+
+  return { res: res, invOverride: invOverride, poOverride: poInfo };
+}
+
+function detenerConciliacionLotePos() {
+  if (!lotePosEnEjecucion) return;
+  lotePosCancelado = true;
+  showToast('Deteniendo lote después de finalizar la OC actual...', 'warning');
+}
+
+function ejecutarConciliacionLotePos() {
+  if (lotePosEnEjecucion) return;
+  const txt = document.getElementById('txtLotePosInput');
+  const parsed = parsearListaPosLote(txt ? txt.value : '');
+  if (parsed.pos.length === 0) {
+    showToast('Ingresa al menos un número de Orden de Compra válido (ej: 521534, PO517979).', 'warning');
+    return;
+  }
+  if (typeof google === 'undefined' || !google.script || !google.script.run || typeof google.script.run.apiConsolidateAndReconcilePo !== 'function') {
+    showToast('La conciliación por lote requiere conexión activa con el servidor Google Apps Script.', 'warning');
+    return;
+  }
+
+  lotePosEnEjecucion = true;
+  lotePosCancelado = false;
+  lotePosResultados = parsed.pos.map(po => ({ po: po, status: 'pending', detail: 'En cola' }));
+
+  const boxProg = document.getElementById('boxProgresoLotePos');
+  if (boxProg) boxProg.style.display = 'block';
+  const btnIni = document.getElementById('btnIniciarLotePos');
+  const btnDet = document.getElementById('btnDetenerLotePos');
+  if (btnIni) btnIni.disabled = true;
+  if (btnDet) btnDet.style.display = 'inline-flex';
+  renderProgresoLotePos();
+
+  const procesarSiguiente = (idx) => {
+    if (lotePosCancelado) {
+      for (let k = idx; k < lotePosResultados.length; k++) {
+        if (lotePosResultados[k].status === 'pending') {
+          lotePosResultados[k].status = 'cancelled';
+          lotePosResultados[k].detail = 'Cancelada por usuario';
+        }
+      }
+      finalizarLote();
+      return;
+    }
+    if (idx >= lotePosResultados.length) {
+      finalizarLote();
+      return;
+    }
+
+    const row = lotePosResultados[idx];
+    row.status = 'running';
+    row.detail = 'Consultando BigQuery y Axteroid...';
+    renderProgresoLotePos();
+
+    google.script.run
+      .withSuccessHandler((apiRes) => {
+        if (apiRes && apiRes.success && apiRes.data) {
+          const built = construirResultadoDesdeRespuestaLote(row.po, apiRes.data);
+          const sapData = (built.poOverride && built.poOverride.sap_3wm) || null;
+          const corr = (typeof evaluarCorroboracionSap3wm === 'function')
+            ? evaluarCorroboracionSap3wm(built.res.dif_ml, sapData)
+            : null;
+          if (corr) built.res.corroboracion_3wm = corr;
+
+          if (!corr || corr.estado === 'CORROBORADO_OK') {
+            const tarea = registrarConciliacionEnBarraTareas(built.res, {
+              activar: false,
+              invOverride: built.invOverride,
+              poOverride: built.poOverride
+            });
+            row.status = 'ok';
+            row.orden = tarea ? tarea.orden : 0;
+            row.taskId = tarea ? tarea.id : '';
+            row.dif_ml = built.res.dif_ml;
+            row.detail = `${built.res.proveedor_nombre} · ${built.res.lineas.length} SKUs`;
+          } else {
+            row.status = 'warn';
+            row.pendingBuilt = built;
+            row.warnMsg = corr.mensaje || 'Requiere confirmación SAP 3WM';
+            row.dif_ml = built.res.dif_ml;
+            row.detail = `${built.res.proveedor_nombre} · Pendiente confirmación SAP 3WM`;
+          }
+        } else {
+          row.status = 'error';
+          row.error = (apiRes && apiRes.error) || 'Sin datos devueltos por el servidor';
+          row.detail = row.error;
+        }
+        renderProgresoLotePos();
+        procesarSiguiente(idx + 1);
+      })
+      .withFailureHandler((err) => {
+        row.status = 'error';
+        row.error = (err && err.message) || 'Fallo de red o servidor';
+        row.detail = row.error;
+        renderProgresoLotePos();
+        procesarSiguiente(idx + 1);
+      })
+      .apiConsolidateAndReconcilePo(row.po);
+  };
+
+  const finalizarLote = () => {
+    lotePosEnEjecucion = false;
+    if (btnIni) btnIni.disabled = false;
+    if (btnDet) btnDet.style.display = 'none';
+    renderProgresoLotePos();
+    const okCnt = lotePosResultados.filter(r => r.status === 'ok').length;
+    showToast(`Lote finalizado: ${okCnt} de ${lotePosResultados.length} OC(s) guardadas en tu barra lateral.`, okCnt > 0 ? 'success' : 'warning');
+  };
+
+  procesarSiguiente(0);
+}
+
+// =========================================================================
+// COLAPSO, FILTRADO Y RENDER DE LA BARRA LATERAL
+// =========================================================================
+function esPantallaCompactaBarraTareas() {
+  return (typeof window !== 'undefined' && typeof window.innerWidth === 'number')
+    ? window.innerWidth <= 1024
+    : false;
+}
+
+function cerrarDrawerMobileBarraTareas() {
+  barraTareasMobileAbierta = false;
+  const aside = document.getElementById('barraTareasLateral');
+  const backdrop = document.getElementById('barraTareasBackdrop');
+  setClaseSeguro(aside, 'mobile-open', false);
+  setClaseSeguro(backdrop, 'active', false);
+  actualizarEstadoVisualColapsoBarra();
+}
+
+function actualizarEstadoVisualColapsoBarra() {
+  const shell = document.getElementById('workspaceShell');
+  const btnToggle = document.getElementById('btnToggleBarraTareas');
+  const esCompacto = esPantallaCompactaBarraTareas();
+
+  setClaseSeguro(shell, 'sidebar-collapsed', barraTareasColapsada);
+
+  if (btnToggle) {
+    const abierta = esCompacto ? barraTareasMobileAbierta : !barraTareasColapsada;
+    if (typeof btnToggle.setAttribute === 'function') {
+      btnToggle.setAttribute('aria-expanded', abierta ? 'true' : 'false');
+    }
+    setClaseSeguro(btnToggle, 'is-open', abierta);
+  }
+}
+
+function toggleBarraTareasLateral(forzarAbrir) {
+  const esCompacto = esPantallaCompactaBarraTareas();
+  if (esCompacto) {
+    barraTareasMobileAbierta = (typeof forzarAbrir === 'boolean') ? forzarAbrir : !barraTareasMobileAbierta;
+    const aside = document.getElementById('barraTareasLateral');
+    const backdrop = document.getElementById('barraTareasBackdrop');
+    setClaseSeguro(aside, 'mobile-open', barraTareasMobileAbierta);
+    setClaseSeguro(backdrop, 'active', barraTareasMobileAbierta);
+    actualizarEstadoVisualColapsoBarra();
+    return;
+  }
+
+  barraTareasColapsada = (typeof forzarAbrir === 'boolean') ? !forzarAbrir : !barraTareasColapsada;
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage && typeof localStorage.setItem === 'function') {
+      localStorage.setItem(BARRA_TAREAS_COLLAPSED_KEY, barraTareasColapsada ? '1' : '0');
+    }
+  } catch (e) { }
+  actualizarEstadoVisualColapsoBarra();
+}
+
+function obtenerTareasFiltradasYOrdenadas() {
+  const q = String(barraTareasFiltroTexto || '').trim().toLowerCase();
+  const filtradas = barraTareasState.items.filter(it => {
+    if (barraTareasFiltroSemaforo === 'descalce' && it.semaforo !== 'descalce') return false;
+    if (barraTareasFiltroSemaforo === 'conforme' && it.semaforo === 'descalce') return false;
+    if (barraTareasFiltroEstado !== 'todos' && it.estado_gestion !== barraTareasFiltroEstado) return false;
+    if (q) {
+      const hay = [
+        '#' + it.orden,
+        it.po_number,
+        it.folio_factura,
+        it.folio_corto,
+        it.proveedor_nombre,
+        it.proveedor_rut,
+        it.nota || ''
+      ].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  filtradas.sort((a, b) => {
+    const diff = (Number(a.orden) || 0) - (Number(b.orden) || 0);
+    return barraTareasState.ordenDireccion === 'desc' ? -diff : diff;
+  });
+
+  return filtradas;
+}
+
+function renderBarraTareasLateral() {
+  const items = barraTareasState.items || [];
+  const totalCount = items.length;
+
+  const badgeToggle = document.getElementById('badgeToggleTareasCount');
+  const badgeRail = document.getElementById('badgeRailTareasCount');
+  const badgeTotal = document.getElementById('badgeBarraTareasTotal');
+  if (badgeToggle) badgeToggle.textContent = String(totalCount);
+  if (badgeRail) badgeRail.textContent = String(totalCount);
+  if (badgeTotal) badgeTotal.textContent = String(totalCount);
+
+  const btnOrden = document.getElementById('btnOrdenBarraTareas');
+  if (btnOrden) {
+    btnOrden.textContent = barraTareasState.ordenDireccion === 'desc' ? 'N→1' : '1→N';
+  }
+
+  const btnLimpiar = document.getElementById('btnLimpiarBarraTareas');
+  if (btnLimpiar) btnLimpiar.disabled = (totalCount === 0);
+  const btnExportar = document.getElementById('btnExportarResumenTareas');
+  if (btnExportar) btnExportar.disabled = (totalCount === 0);
+  const btnBackup = document.getElementById('btnExportarBackupTareas');
+  if (btnBackup) btnBackup.disabled = (totalCount === 0);
+
+  // Resumen acumulado de sesión
+  const totalDifMl = items.reduce((sum, it) => sum + (Number(it.dif_ml) || 0), 0);
+  const totalSoloDescalces = items.reduce((sum, it) => sum + Math.max(0, Number(it.dif_ml) || 0), 0);
+  const cntDescalce = items.filter(it => it.semaforo === 'descalce').length;
+  const cntConforme = items.filter(it => it.semaforo !== 'descalce').length;
+  const cntPendiente = items.filter(it => it.estado_gestion === 'pendiente').length;
+  const cntReclamada = items.filter(it => it.estado_gestion === 'reclamada').length;
+  const cntAvanzadas = totalCount - cntPendiente;
+
+  const lblTotalDif = document.getElementById('lblTareasTotalDifMl');
+  if (lblTotalDif) {
+    const signo = totalDifMl > 0 ? '+$' : (totalDifMl < 0 ? '-$' : '$');
+    lblTotalDif.textContent = `${signo}${Math.round(Math.abs(totalDifMl)).toLocaleString('es-CL')}`;
+    lblTotalDif.className = 'task-summary-val font-mono ' + (totalDifMl > 0 ? 'is-danger' : (totalDifMl < 0 ? 'is-info' : 'is-success'));
+    lblTotalDif.title = `Dif ML neto acumulado: ${signo}${Math.round(Math.abs(totalDifMl)).toLocaleString('es-CL')} CLP | Solo descalces (>0): $${Math.round(totalSoloDescalces).toLocaleString('es-CL')} CLP`;
+  }
+
+  const lblSem = document.getElementById('lblTareasResumenSemaforo');
+  if (lblSem) {
+    lblSem.textContent = `${cntDescalce} descalce · ${cntConforme} conformes`;
+  }
+
+  const lblProg = document.getElementById('lblTareasProgresoGestion');
+  if (lblProg) {
+    lblProg.textContent = `${cntAvanzadas} / ${totalCount}`;
+  }
+
+  const lblProgHint = document.getElementById('lblTareasProgresoHint');
+  if (lblProgHint) {
+    lblProgHint.textContent = totalCount === 0
+      ? 'Sin tareas aún'
+      : `${cntPendiente} pend. · ${cntReclamada} recl.`;
+  }
+
+  const listaEl = document.getElementById('listaBarraTareas');
+  if (!listaEl) return;
+
+  if (totalCount === 0) {
+    listaEl.innerHTML = `
+      <div class="task-empty-state">
+        <div class="task-empty-title">Aún no hay conciliaciones guardadas</div>
+        <div>Al completar una conciliación SKU x SKU en la Etapa 2, quedará registrada aquí en orden (#1, #2, #3...) para reabrirla con 1 clic sin volver a consultar BigQuery.</div>
+      </div>
+    `;
+    return;
+  }
+
+  const visibles = obtenerTareasFiltradasYOrdenadas();
+  if (visibles.length === 0) {
+    listaEl.innerHTML = `
+      <div class="task-empty-state">
+        <div class="task-empty-title">Sin coincidencias para este filtro</div>
+        <div>Hay ${totalCount} conciliación(es) guardada(s). Ajusta el texto o los filtros para verlas.</div>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="reset-filtros-tareas" style="margin-top:8px; font-size:0.74rem; padding:4px 10px;">
+          Ver todas (${totalCount})
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const htmlCards = visibles.map(it => {
+    const activaCls = (it.id === barraTareasActivaId) ? ' is-active' : '';
+    const semCls = it.semaforo === 'descalce' ? 'descalce' : (it.semaforo === 'favorable' ? 'favorable' : 'conforme');
+    const difVal = Math.round(Number(it.dif_ml) || 0);
+    const difTexto = difVal > 0
+      ? `+$${difVal.toLocaleString('es-CL')}`
+      : (difVal < 0 ? `-$${Math.abs(difVal).toLocaleString('es-CL')}` : '$0 OK');
+    const skuResumen = it.lineas_con_descalce > 0
+      ? `${it.lineas_con_descalce}/${it.lineas_total} SKUs`
+      : `${it.lineas_total} SKUs OK`;
+    const horaStr = formatearHoraCortaTarea(it.updated_at || it.timestamp);
+    const tieneSheet = Boolean(it.planilla_info && it.planilla_info.url);
+    const badge3wmHtml = it.corroboracion_3wm_estado === 'CORROBORADO_OK'
+      ? '<span class="task-3wm-badge is-ok" title="Dif ML corroborada con SAP 3WM">✓ 3WM</span>'
+      : ((it.corroboracion_3wm_estado === 'DIVERGENCIA_ACEPTADA' || it.corroboracion_3wm_estado === 'SIN_3WM_ACEPTADA')
+        ? '<span class="task-3wm-badge is-warn" title="Habilitada bajo advertencia SAP 3WM">⚠ 3WM</span>'
+        : '');
+    const estadoAct = it.estado_gestion || 'pendiente';
+    const notaTexto = String(it.nota || '').trim();
+    const editandoNota = (barraTareasEditandoNotaId === it.id);
+    const opcionesEstado = TAREA_ESTADOS_GESTION.map(opt =>
+      `<option value="${opt.id}"${opt.id === estadoAct ? ' selected' : ''}>${opt.label}</option>`
+    ).join('');
+
+    const notaPreviewHtml = (!editandoNota && notaTexto)
+      ? `<div class="task-item-note-preview" data-action="edit-note" data-task-id="${escapeHtmlBarraTareas(it.id)}" title="${escapeHtmlBarraTareas(notaTexto)}">📝 ${escapeHtmlBarraTareas(notaTexto)}</div>`
+      : '';
+
+    const notaEditorHtml = editandoNota
+      ? `
+        <div class="task-note-editor" data-action="note-editor-box">
+          <input type="text" id="inpNotaTareaActiva" class="task-note-input" maxlength="280"
+            value="${escapeHtmlBarraTareas(notaTexto)}"
+            placeholder="Ej: NC solicitada por correo, esperando respuesta...">
+          <div class="task-note-editor-actions">
+            <button type="button" class="task-note-save-btn" data-action="save-note" data-task-id="${escapeHtmlBarraTareas(it.id)}">Guardar</button>
+            <button type="button" class="task-note-cancel-btn" data-action="cancel-note">Cancelar</button>
+          </div>
+        </div>
+      `
+      : '';
+
+    return `
+      <div class="task-item-card semaforo-${semCls}${activaCls}" role="listitem" data-task-id="${escapeHtmlBarraTareas(it.id)}" tabindex="0"
+        title="Clic para abrir ${escapeHtmlBarraTareas(it.po_number)} en Etapa 2 sin re-consultar BigQuery">
+        <div class="task-item-top">
+          <div class="task-item-id-group">
+            <span class="task-order-badge font-mono">#${Number(it.orden) || 0}</span>
+            <span class="task-semaforo-dot ${semCls}" aria-hidden="true"></span>
+            <span class="task-item-po font-mono">${escapeHtmlBarraTareas(it.po_number)}</span>
+          </div>
+          <div class="task-item-right-group">
+            <span class="task-dif-inline font-mono ${semCls}">${escapeHtmlBarraTareas(difTexto)}</span>
+            <button type="button" class="task-note-btn${notaTexto ? ' has-note' : ''}" data-action="edit-note" data-task-id="${escapeHtmlBarraTareas(it.id)}"
+              title="${notaTexto ? 'Editar nota de esta conciliación' : 'Agregar nota rápida (ej: ticket NC, contacto proveedor)'}"
+              aria-label="Nota de tarea ${escapeHtmlBarraTareas(it.po_number)}">
+              📝
+            </button>
+            <button type="button" class="task-delete-btn" data-action="delete-task" data-task-id="${escapeHtmlBarraTareas(it.id)}"
+              title="Quitar esta tarea de la barra lateral" aria-label="Eliminar tarea ${escapeHtmlBarraTareas(it.po_number)}">
+              ×
+            </button>
+          </div>
+        </div>
+        <div class="task-item-mid">
+          <div class="task-item-supplier" title="${escapeHtmlBarraTareas(it.proveedor_nombre)}">
+            ${escapeHtmlBarraTareas(it.proveedor_nombre)}
+          </div>
+          <div style="display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
+            ${badge3wmHtml}
+            <span class="task-item-doc-tag">${escapeHtmlBarraTareas(it.folio_corto || '')}</span>
+          </div>
+        </div>
+        <div class="task-item-bottom">
+          <div class="task-item-meta">
+            <span>${escapeHtmlBarraTareas(skuResumen)}</span>
+            ${horaStr ? `<span>&bull;</span><span class="font-mono">${escapeHtmlBarraTareas(horaStr)}</span>` : ''}
+            ${tieneSheet ? `<span class="task-sheet-flag" title="Planilla Google Sheets generada">📊</span>` : ''}
+          </div>
+          <select class="task-status-select status-${escapeHtmlBarraTareas(estadoAct)}"
+            data-action="change-status" data-task-id="${escapeHtmlBarraTareas(it.id)}"
+            aria-label="Estado de avance de ${escapeHtmlBarraTareas(it.po_number)}">
+            ${opcionesEstado}
+          </select>
+        </div>
+        ${notaPreviewHtml}
+        ${notaEditorHtml}
+      </div>
+    `;
+  }).join('');
+
+  listaEl.innerHTML = htmlCards;
+}
+
+function resetearFiltrosBarraTareas() {
+  barraTareasFiltroSemaforo = 'todos';
+  barraTareasFiltroEstado = 'todos';
+  barraTareasFiltroTexto = '';
+  const txt = document.getElementById('txtBuscarBarraTareas');
+  if (txt) txt.value = '';
+  const sel = document.getElementById('selFiltroEstadoTareas');
+  if (sel) sel.value = 'todos';
+  ['chipTareasFiltroTodos', 'chipTareasFiltroDescalce', 'chipTareasFiltroConforme'].forEach(id => {
+    const el = document.getElementById(id);
+    setClaseSeguro(el, 'active', id === 'chipTareasFiltroTodos');
+  });
+  renderBarraTareasLateral();
+}
+
+function initBarraTareasLateral() {
+  if (barraTareasInicializada) {
+    renderBarraTareasLateral();
+    return;
+  }
+  barraTareasInicializada = true;
+
+  cargarEstadoBarraTareasDesdeStorage();
+  actualizarEstadoVisualColapsoBarra();
+  renderBarraTareasLateral();
+
+  const btnToggle = document.getElementById('btnToggleBarraTareas');
+  if (btnToggle) {
+    btnToggle.addEventListener('click', () => toggleBarraTareasLateral());
+  }
+
+  const btnColapsar = document.getElementById('btnColapsarBarraTareas');
+  if (btnColapsar) {
+    btnColapsar.addEventListener('click', () => {
+      if (esPantallaCompactaBarraTareas()) {
+        cerrarDrawerMobileBarraTareas();
+      } else {
+        toggleBarraTareasLateral(false);
+      }
+    });
+  }
+
+  const btnExpandirRail = document.getElementById('btnExpandirBarraFlotante');
+  if (btnExpandirRail) {
+    btnExpandirRail.addEventListener('click', () => toggleBarraTareasLateral(true));
+  }
+
+  const backdrop = document.getElementById('barraTareasBackdrop');
+  if (backdrop) {
+    backdrop.addEventListener('click', () => cerrarDrawerMobileBarraTareas());
+  }
+
+  const btnNuevaConsulta = document.getElementById('btnNuevaConsultaBarraTareas');
+  if (btnNuevaConsulta) {
+    btnNuevaConsulta.addEventListener('click', () => {
+      if (typeof irAPasoWizard === 'function') {
+        irAPasoWizard(1);
+      }
+      if (barraTareasMobileAbierta) {
+        cerrarDrawerMobileBarraTareas();
+      }
+      const txtBusqP1 = document.getElementById('txtBuscarFactura');
+      if (txtBusqP1) {
+        if (typeof txtBusqP1.focus === 'function') txtBusqP1.focus();
+        if (typeof txtBusqP1.select === 'function') txtBusqP1.select();
+      }
+    });
+  }
+
+  const btnLote = document.getElementById('btnAbrirLotePos');
+  if (btnLote) {
+    btnLote.addEventListener('click', () => abrirModalLotePos());
+  }
+
+  const btnCerrarLote = document.getElementById('btnCerrarModalLotePos');
+  if (btnCerrarLote) {
+    btnCerrarLote.addEventListener('click', () => cerrarModalLotePos());
+  }
+
+  const txtLote = document.getElementById('txtLotePosInput');
+  if (txtLote) {
+    txtLote.addEventListener('input', () => actualizarVistaPreviaLotePos());
+  }
+
+  const btnIniciarLote = document.getElementById('btnIniciarLotePos');
+  if (btnIniciarLote) {
+    btnIniciarLote.addEventListener('click', () => ejecutarConciliacionLotePos());
+  }
+
+  const btnDetenerLote = document.getElementById('btnDetenerLotePos');
+  if (btnDetenerLote) {
+    btnDetenerLote.addEventListener('click', () => detenerConciliacionLotePos());
+  }
+
+  const listaLote = document.getElementById('listaProgresoLotePos');
+  if (listaLote) {
+    listaLote.addEventListener('click', (e) => {
+      if (!e.target || typeof e.target.closest !== 'function') return;
+      const btnOpen = e.target.closest('[data-open-task-id]');
+      if (btnOpen) {
+        const tid = btnOpen.getAttribute('data-open-task-id');
+        if (tid) {
+          cerrarModalLotePos();
+          abrirTareaDesdeBarraLateral(tid);
+        }
+        return;
+      }
+      const btnReview = e.target.closest('[data-review-lote-idx]');
+      if (btnReview) {
+        const idx = Number(btnReview.getAttribute('data-review-lote-idx'));
+        const item = lotePosResultados[idx];
+        if (item && item.pendingBuilt) {
+          cerrarModalLotePos();
+          wizardSelectedInvoice = item.pendingBuilt.invOverride;
+          wizardAssociatedPo = item.pendingBuilt.poOverride;
+          poblarTarjetaPaso2DesdeSnapshot(item.pendingBuilt.invOverride, item.pendingBuilt.poOverride, item.pendingBuilt.res, null);
+          renderizarPaso3Completo(item.pendingBuilt.res);
+        }
+      }
+    });
+  }
+
+  const btnOrden = document.getElementById('btnOrdenBarraTareas');
+  if (btnOrden) {
+    btnOrden.addEventListener('click', () => {
+      barraTareasState.ordenDireccion = barraTareasState.ordenDireccion === 'asc' ? 'desc' : 'asc';
+      guardarEstadoBarraTareasEnStorage();
+      renderBarraTareasLateral();
+    });
+  }
+
+  const btnExportResumen = document.getElementById('btnExportarResumenTareas');
+  if (btnExportResumen) {
+    btnExportResumen.addEventListener('click', () => exportarResumenSesionBarraTareas());
+  }
+
+  const btnBackup = document.getElementById('btnExportarBackupTareas');
+  if (btnBackup) {
+    btnBackup.addEventListener('click', () => exportarBackupJsonBarraTareas());
+  }
+
+  const btnImport = document.getElementById('btnImportarBackupTareas');
+  const inpImport = document.getElementById('inpImportarBackupTareas');
+  if (btnImport && inpImport) {
+    btnImport.addEventListener('click', () => {
+      inpImport.value = '';
+      if (typeof inpImport.click === 'function') inpImport.click();
+    });
+    inpImport.addEventListener('change', (e) => {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (!file || typeof FileReader === 'undefined') return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = importarBackupJsonBarraTareas(String(reader.result || ''));
+        if (res.ok) {
+          showToast(`Respaldo importado: ${res.imported} nueva(s), ${res.updated} actualizada(s).`, 'success');
+        } else {
+          showToast(res.error || 'No se pudo importar el respaldo JSON.', 'warning');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+  }
+
+  const btnLimpiar = document.getElementById('btnLimpiarBarraTareas');
+  if (btnLimpiar) {
+    btnLimpiar.addEventListener('click', () => limpiarBarraTareasLateral());
+  }
+
+  const txtBuscar = document.getElementById('txtBuscarBarraTareas');
+  if (txtBuscar) {
+    txtBuscar.addEventListener('input', () => {
+      barraTareasFiltroTexto = txtBuscar.value || '';
+      renderBarraTareasLateral();
+    });
+  }
+
+  const selEstado = document.getElementById('selFiltroEstadoTareas');
+  if (selEstado) {
+    selEstado.addEventListener('change', () => {
+      barraTareasFiltroEstado = selEstado.value || 'todos';
+      renderBarraTareasLateral();
+    });
+  }
+
+  const chipsMap = [
+    { id: 'chipTareasFiltroTodos', val: 'todos' },
+    { id: 'chipTareasFiltroDescalce', val: 'descalce' },
+    { id: 'chipTareasFiltroConforme', val: 'conforme' }
+  ];
+  chipsMap.forEach(c => {
+    const el = document.getElementById(c.id);
+    if (el) {
+      el.addEventListener('click', () => {
+        barraTareasFiltroSemaforo = c.val;
+        chipsMap.forEach(other => {
+          setClaseSeguro(document.getElementById(other.id), 'active', other.val === c.val);
+        });
+        renderBarraTareasLateral();
+      });
+    }
+  });
+
+  // Delegación de eventos sobre la lista (abrir tarjeta, nota inline, estado, eliminar, reset filtro)
+  const listaEl = document.getElementById('listaBarraTareas');
+  if (listaEl) {
+    listaEl.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!target || typeof target.closest !== 'function') return;
+
+      const btnReset = target.closest('[data-action="reset-filtros-tareas"]');
+      if (btnReset) {
+        resetearFiltrosBarraTareas();
+        return;
+      }
+
+      const btnEditNote = target.closest('[data-action="edit-note"]');
+      if (btnEditNote) {
+        e.stopPropagation();
+        abrirEditorNotaTarea(btnEditNote.getAttribute('data-task-id'));
+        return;
+      }
+
+      const btnSaveNote = target.closest('[data-action="save-note"]');
+      if (btnSaveNote) {
+        e.stopPropagation();
+        const inp = document.getElementById('inpNotaTareaActiva');
+        editarNotaTareaBarraLateral(btnSaveNote.getAttribute('data-task-id'), inp ? inp.value : '');
+        return;
+      }
+
+      const btnCancelNote = target.closest('[data-action="cancel-note"]');
+      if (btnCancelNote) {
+        e.stopPropagation();
+        barraTareasEditandoNotaId = null;
+        renderBarraTareasLateral();
+        return;
+      }
+
+      if (target.closest('[data-action="note-editor-box"]')) {
+        e.stopPropagation();
+        return;
+      }
+
+      const btnDel = target.closest('[data-action="delete-task"]');
+      if (btnDel) {
+        e.stopPropagation();
+        eliminarTareaBarraLateral(btnDel.getAttribute('data-task-id'));
+        return;
+      }
+
+      if (target.closest('[data-action="change-status"]')) {
+        e.stopPropagation();
+        return;
+      }
+
+      const card = target.closest('.task-item-card');
+      if (card) {
+        abrirTareaDesdeBarraLateral(card.getAttribute('data-task-id'));
+      }
+    });
+
+    listaEl.addEventListener('change', (e) => {
+      const target = e.target;
+      if (!target || typeof target.getAttribute !== 'function') return;
+      if (target.getAttribute('data-action') === 'change-status') {
+        e.stopPropagation();
+        cambiarEstadoTareaBarraLateral(target.getAttribute('data-task-id'), target.value);
+      }
+    });
+
+    listaEl.addEventListener('keydown', (e) => {
+      const target = e.target;
+      if (!target || typeof target.closest !== 'function') return;
+      if (target.id === 'inpNotaTareaActiva') {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          editarNotaTareaBarraLateral(barraTareasEditandoNotaId, target.value);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          barraTareasEditandoNotaId = null;
+          renderBarraTareasLateral();
+        }
+        return;
+      }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (target.tagName === 'SELECT' || target.tagName === 'BUTTON' || target.tagName === 'INPUT') return;
+      const card = target.closest('.task-item-card');
+      if (card) {
+        e.preventDefault();
+        abrirTareaDesdeBarraLateral(card.getAttribute('data-task-id'));
+      }
+    });
+  }
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('resize', () => {
+      if (!esPantallaCompactaBarraTareas() && barraTareasMobileAbierta) {
+        cerrarDrawerMobileBarraTareas();
+      } else {
+        actualizarEstadoVisualColapsoBarra();
+      }
+    });
+  }
+}
+
+// Exposición global explícita
+window.toggleBarraTareasLateral = toggleBarraTareasLateral;
+window.abrirTareaDesdeBarraLateral = abrirTareaDesdeBarraLateral;
+window.cambiarEstadoTareaBarraLateral = cambiarEstadoTareaBarraLateral;
+window.editarNotaTareaBarraLateral = editarNotaTareaBarraLateral;
+window.eliminarTareaBarraLateral = eliminarTareaBarraLateral;
+window.limpiarBarraTareasLateral = limpiarBarraTareasLateral;
+window.exportarResumenSesionBarraTareas = exportarResumenSesionBarraTareas;
+window.exportarBackupJsonBarraTareas = exportarBackupJsonBarraTareas;
+window.importarBackupJsonBarraTareas = importarBackupJsonBarraTareas;
+window.buscarTareaEnBarraPorPoOFolio = buscarTareaEnBarraPorPoOFolio;
+window.abrirModalLotePos = abrirModalLotePos;
+window.cerrarModalLotePos = cerrarModalLotePos;
+window.parsearListaPosLote = parsearListaPosLote;
+</script>

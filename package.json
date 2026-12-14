@@ -1,0 +1,28 @@
+{
+  "name": "axteroid",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "push": "npx clasp push",
+    "deploy": "npx clasp deploy --description \"v2.1 Fix universal search bar in Paso 1 for POs, Folios and Suppliers\"",
+    "status": "npx clasp status",
+    "open": "npx clasp open",
+    "test": "npm run test:nc && npm run test:cruce_servidor && npm run test:buscador && npm run test:dif_ml && npm run test:botones",
+    "test:buscador": "node tests/puppeteer/test_buscador_universal.js",
+    "test:dif_ml": "node tests/puppeteer/test_full_suite_dif_ml.js",
+    "test:botones": "node tests/puppeteer/test_all_buttons.js",
+    "test:cruce_servidor": "node tests/puppeteer/test_cruce_via_servidor_e2e.js",
+    "test:legacy_paso1": "node tests/puppeteer/test_paso1_suite.js",
+    "test:legacy_po_index": "node tests/puppeteer/test_po_master_index.js",
+    "test:nc": "node tests/test_nc_detection.js && node tests/test_paso3_resumen.js && node tests/test_origen_descuento.js && node tests/test_consistencia_pasos.js && node tests/test_emparejamiento_monto.js && node tests/test_pasos_fusionados.js && node tests/test_barra_tareas_lateral.js && node tests/test_casos_proveedores.js && node tests/test_po530316.js && node tests/test_cruce_cliente_via_servidor.js && node tests/test_aviso_origen_aforo.js && node tests/test_recalcular_diferencias.js && node tests/test_agents_store.js && node tests/test_bootstrap_js.js && node tests/test_security_and_backend.js && node tests/test_corroboracion_sap_3wm.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@google/clasp": "^3.4.1",
+    "puppeteer-core": "^25.13.0"
+  }
+}

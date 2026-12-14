@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentación Oficial · Agente Conciliador Dmarts Chile (Para Impresión)</title>
+  <style>
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --peya-red: #FF1A53;
+  --peya-dark: #0F172A;
+  --peya-slate: #334155;
+  --peya-light: #F8FAFC;
+  --peya-border: #E2E8F0;
+  --peya-blue: #2563EB;
+  --peya-emerald: #059669;
+  --peya-amber: #D97706;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: #1E293B;
+  background: #F1F5F9;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.screen-header {
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.btn-print {
+  background: linear-gradient(135deg, #FF1A53 0%, #E11D48 100%);
+  color: white;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(255, 26, 83, 0.4);
+}
+
+.btn-print:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 26, 83, 0.6);
+}
+
+.document-container {
+  max-width: 900px;
+  margin: 30px auto;
+  background: #FFFFFF;
+  padding: 50px 65px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+  border-radius: 12px;
+}
+
+/* PORTADA */
+.cover-page {
+  text-align: center;
+  padding: 40px 20px 60px 20px;
+  border-bottom: 2px solid var(--peya-border);
+  margin-bottom: 40px;
+}
+
+.cover-badge {
+  display: inline-block;
+  background: #FFF1F4;
+  color: var(--peya-red);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+}
+
+.cover-title {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--peya-dark);
+  margin: 0 0 12px 0;
+  line-height: 1.25;
+}
+
+.cover-subtitle {
+  font-size: 16px;
+  color: var(--peya-blue);
+  font-weight: 600;
+  margin: 0 0 20px 0;
+}
+
+.cover-desc {
+  font-size: 14px;
+  color: var(--peya-slate);
+  max-width: 680px;
+  margin: 0 auto 30px auto;
+}
+
+.cover-meta {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  font-size: 12px;
+  color: #64748B;
+  border-top: 1px solid var(--peya-border);
+  padding-top: 20px;
+  flex-wrap: wrap;
+}
+
+/* ENCABEZADOS Y SECCIONES */
+h1.chapter-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--peya-dark);
+  border-bottom: 2px solid var(--peya-red);
+  padding-bottom: 8px;
+  margin-top: 45px;
+  margin-bottom: 20px;
+}
+
+h2.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--peya-dark);
+  margin-top: 30px;
+  margin-bottom: 12px;
+  padding-left: 10px;
+  border-left: 4px solid var(--peya-blue);
+}
+
+h3.sub-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--peya-slate);
+  margin-top: 22px;
+  margin-bottom: 10px;
+}
+
+p {
+  margin: 0 0 12px 0;
+  text-align: justify;
+}
+
+/* TABLAS */
+.table-wrapper {
+  margin: 18px 0;
+  overflow-x: auto;
+}
+
+table.print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  margin: 10px 0;
+}
+
+table.print-table th {
+  background: #0F172A;
+  color: #FFFFFF;
+  font-weight: 700;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid #334155;
+}
+
+table.print-table td {
+  padding: 7px 10px;
+  border: 1px solid var(--peya-border);
+  vertical-align: top;
+}
+
+table.print-table tr:nth-child(even) td {
+  background: #F8FAFC;
+}
+
+/* CÓDIGO Y PRE */
+pre, code {
+  font-family: 'JetBrains Mono', Consolas, Monaco, monospace;
+}
+
+pre {
+  background: #0F172A;
+  color: #F8FAFC;
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 14px 0;
+  border-left: 4px solid var(--peya-red);
+}
+
+code {
+  background: #F1F5F9;
+  color: #E11D48;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 11.5px;
+}
+
+pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.callout {
+  background: #F8FAFC;
+  border-left: 4px solid var(--peya-blue);
+  padding: 14px 18px;
+  border-radius: 0 8px 8px 0;
+  margin: 18px 0;
+}
+
+.callout.danger {
+  background: #FFF1F4;
+  border-left-color: var(--peya-red);
+}
+
+.callout.success {
+  background: #ECFDF5;
+  border-left-color: var(--peya-emerald);
+}
+
+.callout.warning {
+  background: #FFFBEB;
+  border-left-color: var(--peya-amber);
+}
+
+/* REGLAS EXCLUSIVAS DE IMPRESIÓN */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 16mm 14mm 16mm 14mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    font-size: 11pt !important;
+    line-height: 1.5 !important;
+    color: #000000 !important;
+  }
+
+  .screen-header {
+    display: none !important;
+  }
+
+  .document-container {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  h1.chapter-title {
+    page-break-before: always !important;
+    break-before: page !important;
+    margin-top: 0 !important;
+    padding-top: 10pt !important;
+    font-size: 18pt !important;
+  }
+
+  .cover-page {
+    page-break-after: always !important;
+    break-after: page !important;
+    padding-top: 120pt !important;
+    padding-bottom: 80pt !important;
+    border-bottom: none !important;
+  }
+
+  h2.section-title, h3.sub-title {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  table.print-table {
+    page-break-inside: auto !important;
+    font-size: 9.5pt !important;
+  }
+
+  tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  pre {
+    background: #F8FAFC !important;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
+    border-left: 4pt solid #FF1A53 !important;
+    font-size: 8.5pt !important;
+    page-break-inside: avoid !important;
+  }
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- Barra de control en pantalla -->
+  <div class="screen-header">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span style="font-size:22px;">⚡</span>
+      <div>
+        <div style="font-weight:800; font-size:15px; letter-spacing:0.3px;">AGENTE CONCILIADOR DMARTS CHILE (SOCIEDAD 6202)</div>
+        <div style="font-size:12px; color:#94A3B8;">Documentación Técnica & Funcional Optimizada para Impresión (A4 / PDF)</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span style="font-size:12px; color:#94A3B8; margin-right:10px;">Presiona Ctrl + P o el botón:</span>
+      <button class="btn-print" onclick="window.print()">
+        🖨️ Imprimir / Guardar como PDF
+      </button>
+    </div>
+  </div>
+
+  <main class="document-container">
+
+    <div class="cover-page">
+      <div class="cover-badge">Documentación Oficial de Producción</div>
+      <h1 class="cover-title">AGENTE CONCILIADOR</h1>
+      <div class="cover-subtitle">Axteroid Dmarts Conciliator WebApp &bull; Sociedad SAP 6202</div>
+      <div class="cover-desc">
+        Manual integral de arquitectura, algoritmos de conciliación 3-Way Matching,
+        especificaciones BigQuery (incluyendo integración <code>sap_report_3wm</code>),
+        reglas de auditoría SKU x SKU y guía operacional para Cuentas por Pagar.
+      </div>
+      <div class="cover-meta">
+        <div><strong>Entidad:</strong> Delivery Hero Stores Chile SpA (Sociedad 6202)</div>
+        <div><strong>Almacén:</strong> CH_36_CD_Chile (CD 36)</div>
+        <div><strong>Versión:</strong> Producción 2026 (Actualizada para Impresión)</div>
+      </div>
+    </div>
+    
+<p><strong>Agente Conciliador</strong></p>
+<p>Conciliación automática 3-Way Matching entre facturas electrónicas (DTE), órdenes de compra y recepción de bodega, con generación de reclamos por Nota de Crédito y planilla oficial para Finanzas.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Ficha</th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>Cliente</td>
+<td>Delivery Hero Dmarts Chile SpA (PedidosYa Chile)</td>
+</tr>
+<tr>
+<td>Plataforma</td>
+<td>Google Apps Script (V8) · BigQuery · Google Sheets · API Axteroid</td>
+</tr>
+<tr>
+<td>Alcance del documento</td>
+<td>Lógica de negocio, arquitectura y referencia de cada función con sus parámetros y retornos</td>
+</tr>
+<tr>
+<td>Código fuente revisado</td>
+<td>apps-script-webapp/ (15 archivos de código y plantillas: 8 .gs y 7 .html), tests/, scripts/, dashboard/</td>
+</tr>
+<tr>
+<td>Fecha</td>
+<td>19 de noviembre de 2026</td>
+</tr>
+</tbody></table></div>
+<p><strong>Contenido</strong></p>
+<p>1. Visión general del proyecto</p>
+<p>2. Arquitectura y estructura de carpetas</p>
+<p>3. Flujo de trabajo del usuario</p>
+<p>4. Reglas de negocio</p>
+<p>5. Configuración, fuentes de datos y credenciales</p>
+<p>6. Modelos de datos</p>
+<p>7. Referencia de funciones: CruceEngine.gs</p>
+<p>8. Referencia de funciones: XmlParser.gs</p>
+<p>9. Referencia de funciones: AxteroidAPI.gs</p>
+<p>10. Referencia de funciones: BigQueryAPI.gs</p>
+<p>11. Referencia de funciones: SheetsAPI.gs</p>
+<p>12. Referencia de funciones: Codigo.gs (controlador RPC)</p>
+<p>13. Agentes autónomos</p>
+<p>14. Presentaciones</p>
+<p>15. Cliente web</p>
+<p>16. Pruebas, scripts y operación</p>
+<p>17. Hallazgos de revisión y riesgos conocidos</p>
+<p>18. Glosario</p>
+<h1 class="chapter-title">1. Visión general del proyecto</h1>
+<p>Compara tres fuentes de verdad para cada factura de proveedor y detecta, línea por línea, cuánto dinero se está pagando de más o por mercadería que nunca llegó:</p>
+<p><strong>Factura / Nota de Crédito (DTE)</strong>: documentos tributarios electrónicos del SII, obtenidos de la API de Axteroid (<code>services.axteroid.com</code>) y leídos desde su XML.</p>
+<p><strong>Orden de Compra (OC / PO)</strong> y <strong>recepción física de bodega (GR/IR)</strong>: almacenadas en BigQuery (<code>purchase_orders_sku_level</code> y, como respaldo en tiempo casi real, <code>cl_dmarts.purchase_orders</code>).</p>
+<p><strong>Reporte contable SAP 3WM y Tabla de Aforos</strong>: diferencias históricas, documentos y montos de retención por proveedor.</p>
+<p>Con ese cruce el sistema produce: un diagnóstico por SKU, el monto a reclamar al proveedor mediante Nota de Crédito, la diferencia en moneda local (Dif ML) y una planilla oficial para Finanzas.<strong></strong><strong></strong></p>
+<h2 class="section-title">1.1 Diagrama del flujo de negocio</h2>
+<p><code>[ Axteroid API / XML DTE ]          [ BigQuery: Datamart y Origins ]</code></p>
+<p><code>   Facturas + NCs (CL61)               OC / POs + Recepción de bodega</code></p>
+<p><code>            |                                      |</code></p>
+<p><code>            +----&gt; [ Normalización y consolidación ] &lt;----+</code></p>
+<p><code>                                |</code></p>
+<p><code>                                v</code></p>
+<p><code>                  [ CruceEngine: 1 a 1 por SKU ]</code></p>
+<p><code>                   - Match de líneas (código, catálogo, EAN, monto, texto)</code></p>
+<p><code>                   - Factores de empaque (caja vs unidad)</code></p>
+<p><code>                   - Pesables y tolerancia de merma</code></p>
+<p><code>                   - Descalces (faltante físico / sobreprecio)</code></p>
+<p><code>                                |</code></p>
+<p><code>                                v</code></p>
+<p><code>                 [ Reporte y cuadratura Dif ML ]</code></p>
+<p><code>                   (Neto + ILA) - Recepcionado</code></p>
+<h2 class="section-title">1.2 Plataforma y despliegue</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr></thead><tbody>
+<tr>
+<td>Runtime</td>
+<td>Google Apps Script, motor V8. Zona horaria America/Santiago.</td>
+</tr>
+<tr>
+<td>Tipo de despliegue</td>
+<td>Web App con executeAs: USER_DEPLOYING y access: DOMAIN (solo usuarios del dominio).</td>
+</tr>
+<tr>
+<td>Servicio avanzado</td>
+<td>BigQuery v2 (userSymbol: BigQuery). Si no está disponible, se usa la REST API de BigQuery (executeBigQueryRestApi).</td>
+</tr>
+<tr>
+<td>Scopes OAuth</td>
+<td>script.external_request, bigquery, bigquery.readonly, spreadsheets, script.send_mail, script.scriptapp, userinfo.email.</td>
+</tr>
+<tr>
+<td>Despliegue</td>
+<td>clasp (npm run push, npm run deploy). rootDir = apps-script-webapp.</td>
+</tr>
+<tr>
+<td>Logging</td>
+<td>Stackdriver (exceptionLogging: STACKDRIVER) y Logger.log.</td>
+</tr>
+<tr>
+<td>Pruebas</td>
+<td>Scripts Node en tests/ y suites Puppeteer en tests/puppeteer/ (ver sección 16).</td>
+</tr>
+</tbody></table></div>
+<h1 class="chapter-title">2. Arquitectura y estructura de carpetas</h1>
+<p>El proyecto se organiza en capas. El navegador solo habla con el controlador (<code>Codigo.gs</code>) mediante <code>google.script.run</code>; el controlador orquesta las integraciones y los motores.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Capa</th>
+<th>Archivo</th>
+<th>Responsabilidad</th>
+</tr></thead><tbody>
+<tr>
+<td>Presentación</td>
+<td>Index.html, Estilos.html, JavaScript.html, Modal*.html</td>
+<td>SPA con asistente de pasos, modo oscuro, modales (detalle de cálculo, planilla de proveedor, configuración, panel de agentes). JavaScript.html (6.166 líneas) contiene toda la lógica del cliente.</td>
+</tr>
+<tr>
+<td>Controlador RPC</td>
+<td>Codigo.gs (1.764 líneas)</td>
+<td>doGet() y 23 funciones api* invocadas desde el navegador. Orquesta búsquedas, cruces, exportes, configuración y agentes.</td>
+</tr>
+<tr>
+<td>Integración</td>
+<td>AxteroidAPI.gs (1.107)</td>
+<td>Cliente REST de Axteroid: búsqueda de DTE, descarga de XML/PDF, vinculación de Notas de Crédito.</td>
+</tr>
+<tr>
+<td>Integración</td>
+<td>BigQueryAPI.gs (1.191)</td>
+<td>Consultas a BigQuery, caché inteligente, telemetría, conversión de pesables, consolidación con SAP 3WM.</td>
+</tr>
+<tr>
+<td>Integración</td>
+<td>SheetsAPI.gs (1.366)</td>
+<td>Casos (Google Sheet maestro), Tabla de Aforos, generación de la planilla oficial de conciliación y exportes a Excel.</td>
+</tr>
+<tr>
+<td>Integración</td>
+<td>XmlParser.gs (191)</td>
+<td>Parser del XML DTE del SII con XmlService.</td>
+</tr>
+<tr>
+<td>Motor</td>
+<td>CruceEngine.gs (938)</td>
+<td>Cruce SKU x SKU: emparejamiento, factores de empaque, pesables, descalces, cuadratura.</td>
+</tr>
+<tr>
+<td>Automatización</td>
+<td>AutonomousAgents.gs (745)</td>
+<td>Dos agentes (ingesta y conciliación), un almacén de estado en ScriptProperties (AgentStore) y un orquestador con triggers horarios.</td>
+</tr>
+<tr>
+<td>Reportería</td>
+<td>GenerarSlides.gs (194)</td>
+<td>Genera una presentación de Google Slides (resumen ejecutivo / one-pager).</td>
+</tr>
+<tr>
+<td>Configuración</td>
+<td>appsscript.json, .clasp.json, .claspignore</td>
+<td>Manifiesto de Apps Script y de despliegue.</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">2.1 Otras carpetas del repositorio</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Carpeta</th>
+<th>Contenido</th>
+</tr></thead><tbody>
+<tr>
+<td>dashboard/</td>
+<td>Dashboard estático (index.html, app.js, data.js, styles.css) y la planilla modelo Planilla_Conciliacion_Finanzas_Oficial.xlsx.</td>
+</tr>
+<tr>
+<td>data/</td>
+<td>Datos de apoyo y fixtures: JSON de POs, facturas Carozzi (PO517979), XML de ejemplo, informes CSV.</td>
+</tr>
+<tr>
+<td>tests/</td>
+<td>Pruebas Node (test_*.js, check_*.js, auditoría de botones), consultas SQL de exploración y datos de prueba. tests/puppeteer/ contiene pruebas de interfaz.</td>
+</tr>
+<tr>
+<td>scripts/</td>
+<td>Utilidades de mantenimiento: indexado de POs con facturas, construcción del índice maestro, parches.</td>
+</tr>
+<tr>
+<td>archive/</td>
+<td>Respaldo histórico: scripts Python de exploración de la API de Axteroid (buildpy/), versiones previas (legacy_backups/) y experimentos (scratch_experiments/).</td>
+</tr>
+<tr>
+<td>.agents/skills/axteroid-matching-webapp/</td>
+<td>Runbook del proyecto para asistentes de IA: reglas de dominio, contabilidad SAP 6202 y script de validación/despliegue.</td>
+</tr>
+<tr>
+<td>scratch/</td>
+<td>Carpeta de trabajo temporal (vacía).</td>
+</tr>
+</tbody></table></div>
+<h1 class="chapter-title">3. Flujo de trabajo del usuario (asistente)</h1>
+<p>La interfaz es un asistente. Originalmente tenía tres pasos; los pasos 2 y 3 se fusionaron, de modo que hoy el <strong>Paso 2</strong> muestra la orden de compra y, debajo, las diferencias SKU x SKU, que se calculan solas al elegir la factura (<code>Index.html</code> define los paneles <code>panePaso1</code>, <code>panePaso2</code> y <code>panePaso3</code>).</p>
+<p><strong>Paso 1 – Selección de facturas y OCs.</strong> Catálogo de facturas con filtros (proveedor, bodega, fechas, estado de PO). Un buscador universal acepta número de OC, folio DTE, nombre de proveedor o RUT. Se puede elegir una factura o lanzar el <strong>cruce consolidado de la OC</strong> (todas sus facturas y notas de crédito a la vez).</p>
+<p><strong>Paso 2 – Inspección y diferencias.</strong> Cabecera comparativa (factura vs OC), listado de líneas facturadas vs líneas de la OC y, automáticamente, el diagnóstico SKU x SKU con KPIs: Total Facturado, Total Recepcionado, <strong>Monto a Reclamar</strong>, Dif ML.</p>
+<p><strong>Salidas.</strong> Nota de Crédito en CSV/Excel, planilla oficial de Finanzas en Google Sheets, acta de conciliación CSV, copia al portapapeles y envío del caso al Sheet de la Tribu.<strong></strong></p>
+<h2 class="section-title">3.1 Tipos de diagnóstico por línea</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>tipo_descalce</th>
+<th>Severidad</th>
+<th>Significado</th>
+</tr></thead><tbody>
+<tr>
+<td>CALCE_100_OK</td>
+<td>ok</td>
+<td>Cantidad y precio coinciden con la recepción (tolerancia de redondeo de $5).</td>
+</tr>
+<tr>
+<td>CALCE_UOM_OK</td>
+<td>ok</td>
+<td>Coincide al aplicar un factor de empaque (facturado en cajas, recibido en unidades).</td>
+</tr>
+<tr>
+<td>RECEPCION_CONFORME_PESABLE</td>
+<td>ok</td>
+<td>Pesable con variación de peso dentro de la merma aceptada.</td>
+</tr>
+<tr>
+<td>PRECIO_FAVORABLE</td>
+<td>info</td>
+<td>Cantidad conforme y precio facturado menor al de la OC. No hay reclamo.</td>
+</tr>
+<tr>
+<td>RECEPCION_VACIA</td>
+<td>moderada</td>
+<td>Bodega aún no registra el ingreso; no se reclama hasta que exista recepción.</td>
+</tr>
+<tr>
+<td>FALTANTE_RECEPCION</td>
+<td>crítica</td>
+<td>Se recibió menos de lo facturado. Reclamo = unidades faltantes x precio facturado.</td>
+</tr>
+<tr>
+<td>FALTANTE_RECEPCION_PESABLE</td>
+<td>crítica</td>
+<td>Igual, pero para pesables; se descuenta la merma tolerada del faltante.</td>
+</tr>
+<tr>
+<td>SOBREPRECIO</td>
+<td>crítica</td>
+<td>Precio facturado mayor al costo de la OC (PPV).</td>
+</tr>
+<tr>
+<td>DESCALCE_MIXTO</td>
+<td>crítica</td>
+<td>Faltante físico y sobreprecio en la misma línea.</td>
+</tr>
+<tr>
+<td>SOBRE_LLEGADA</td>
+<td>moderada</td>
+<td>Se recibió más de lo facturado.</td>
+</tr>
+<tr>
+<td>REVISAR_UOM</td>
+<td>moderada</td>
+<td>Posible diferencia caja/unidad que el precio no confirma; no genera reclamo automático.</td>
+</tr>
+<tr>
+<td>REVISAR</td>
+<td>moderada</td>
+<td>Diferencia no clasificable (red de seguridad); revisión manual.</td>
+</tr>
+<tr>
+<td>SKU_NO_EN_OC</td>
+<td>crítica</td>
+<td>Producto facturado que no existe en la OC. Se reclama el 100% de la línea.</td>
+</tr>
+<tr>
+<td>OC_NO_ENCONTRADA</td>
+<td>crítica</td>
+<td>La OC no existe o no tiene registros; se congela el pago hasta aclararlo.</td>
+</tr>
+</tbody></table></div>
+<h1 class="chapter-title">4. Reglas de negocio</h1>
+<h2 class="section-title">4.1 Normalización de números de OC</h2>
+<p>Una única función (<code>normalizePo</code>) se reutiliza en Axteroid, BigQuery y Sheets, y su equivalente SQL (<code>normalizePoSql</code>) aplica la misma lógica dentro de BigQuery. Orden: (1) quitar prefijo <code>PO</code> / <code>OC</code>; (2) quitar el prefijo de proveedor <code>002</code> (ej. Avícola El Toco); (3) quitar ceros a la izquierda.</p>
+<p><code>&#x27;PO529067&#x27;  -&gt;  &#x27;529067&#x27;</code></p>
+<p><code>&#x27;002529067&#x27; -&gt;  &#x27;529067&#x27;</code></p>
+<p><code>&#x27;0000529067&#x27;-&gt;  &#x27;529067&#x27;</code></p>
+<p><code>extraerPoBaseDigits</code> obtiene el número base de 6 dígitos cuando el proveedor agrega sufijos de tienda (Agrosuper <code>000052348939</code>, Colún <code>5238316</code>).</p>
+<h2 class="section-title">4.2 Notas de Crédito (CL61) y su efecto</h2>
+<p>Una NC se vincula a una OC si (a) su <code>order_reference</code> (o referencia tipo 801) normalizado es igual a la OC, o (b) referencia (<code>TpoDocRef</code> 33 + <code>FolioRef</code>) a una factura del <strong>mismo RUT emisor</strong>. Luego <code>aplicarEfectoNc</code> decide su efecto según el código de referencia del SII (<code>CodRef</code>):</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>CodRef</th>
+<th>Efecto</th>
+<th>Regla</th>
+</tr></thead><tbody>
+<tr>
+<td>1 – Anula documento</td>
+<td>ANULA o DESCUENTA</td>
+<td>Si la NC cubre al menos el 99% del neto de las facturas referenciadas, éstas quedan anuladas (anulada = true) y salen de los totales; la NC no descuenta. Si cubre menos, es una NC parcial mal codificada: DESCUENTA y se marca nc_codref_parcial.</td>
+</tr>
+<tr>
+<td>2 – Corrige texto</td>
+<td>SIN_EFECTO_MONTOS</td>
+<td>No afecta montos.</td>
+</tr>
+<tr>
+<td>3 o sin dato – Corrige montos</td>
+<td>DESCUENTA</td>
+<td>Resta su neto del total facturado.</td>
+</tr>
+</tbody></table></div>
+<p>Totales resultantes: <code>totalFacturadoNeto = facturasNeto − ncsNeto</code>; <code>impuestoInternoNeto = facturasImpuesto − ncsImpuesto</code>; <code>totalFacturadoComparable = totalFacturadoNeto + impuestoInternoNeto</code>.</p>
+<h2 class="section-title">4.3 Cuadratura oficial y Dif ML</h2>
+<p>El monto recepcionado que viene de BigQuery <strong>incluye el Impuesto Interno (ILA)</strong> de bebidas y licores. Para comparar bases homogéneas, el facturado comparable es <strong>Neto + ILA</strong>:</p>
+<p><code>TotalFacturadoComparable = TotalFacturadoNeto + ImpuestoInternoFactura</code></p>
+<p><code>DifML = Round(TotalFacturadoComparable - TotalRecepcionadoNeto)</code></p>
+<p><code>MontoAReclamar (resumen) = Max(0, DifML)</code></p>
+<p>Las líneas por producto y sus reclamos siguen calculándose <strong>sin</strong> impuesto; solo la cuadratura de cabecera usa la base comparable.</p>
+<h2 class="section-title">4.3.1 Diferencia Moneda Local (Dif ML) vs. total_difference en SAP 3WM (sap_report_3wm)</h2>
+<p>Una de las dudas operacionales más frecuentes en Cuentas por Pagar es: <strong><em>¿cada búsqueda de una factura u OC en la WebApp debe calzar exactamente con el total_difference reportado por la tabla sap_report_3wm de BigQuery?</em></strong></p>
+<div class="callout warning"><p>La respuesta es <strong>NO NECESARIAMENTE</strong>. Existen cuatro razones técnicas y de negocio fundamentales por las cuales ambas cifras pueden diferir de manera legítima:</p></div>
+<p><strong>1. Desfase Temporal y Latencia de Refresco (Batch vs. Tiempo Real): </strong>La tabla sap_report_3wm se actualiza mediante un proceso batch diario nocturno (SLA 24h) tras el cierre contable del bot de SAP Fintech. Por el contrario, la WebApp consulta Axteroid en tiempo real (facturas y NCs emitidas hace minutos) y cruza con BigQuery dm_dmarts.purchase_orders_sku_level (refresco cada 4–6 h) y el fallback de origen (15–60 min). Si hubo entregas o documentos emitidos hoy, la WebApp ya los computa mientras que SAP 3WM aún no los registra.</p>
+<p><strong>2. Alcance del Análisis (Factura Individual vs. OC Consolidada): </strong>En sap_report_3wm, total_difference consolida toda la orden de compra con la totalidad de sus despachos y facturas históricas. En cambio, cuando el usuario selecciona una sola factura en el Paso 1 de la WebApp, el cálculo de Dif ML evalúa únicamente la porción recepcionada asignada a ese documento. Solo al ejecutar el cruce consolidado de la PO (&#x27;Cruzar todas las facturas de esta PO&#x27;) se evalúa la orden completa.</p>
+<p><strong>3. Tratamiento de Notas de Crédito (Descalce Neto vs. Bruto): </strong>Si una orden tuvo un faltante de $500.000 CLP y el proveedor ya emitió una Nota de Crédito por dicho monto, la WebApp neta la NC en vivo mostrando Dif ML = $0 CLP (conforme). En sap_report_3wm, dependiendo del ciclo del clearing contable en SAP, total_difference puede continuar mostrando el descalce bruto previo a la compensación.</p>
+<p><strong>4. Reglas Avanzadas de Auditoría SKU x SKU: </strong>sap_report_3wm calcula diferencias globales de cabecera (total_invoice_associated_cost - total_po_amount). El motor CruceEngine de la WebApp aplica reglas profundas de línea: precio efectivo por descuentos, tolerancias comerciales en productos pesables (mermas de carne, cecinas y frutas/verduras de Agrosuper, Colun, Ariztía, etc.) y factores de empaque (caja vs. unidad), evitando reclamos inflados.</p>
+<div class="callout warning"><p><strong>Criterio de Coincidencia: </strong>Ambas cifras deben coincidir (o diferir únicamente por redondeo de ±$1 CLP) cuando se trata de una orden de compra cerrada en días previos, con una única factura (relación 1:1), sin Notas de Crédito pendientes de compensar y sin productos pesables con tolerancia de merma.</p></div>
+<h2 class="section-title">4.4 Precio efectivo de la línea</h2>
+<p>El DTE trae <code>PrcItem</code> (precio de lista) y <code>MontoItem</code> (monto neto ya con descuentos o recargos de línea). Si no cuadran, se usa el precio realmente cobrado, <code>Monto / Cantidad</code>, para evitar falsos sobreprecios.</p>
+<p><code>tolerancia = Max($50, 0,5% del monto)</code></p>
+<p><code>Si |cantidad x precio - monto| &lt;= tolerancia  -&gt; precio efectivo = precio de lista</code></p>
+<p><code>Si no                                          -&gt; precio efectivo = monto / cantidad</code></p>
+<h2 class="section-title">4.5 Emparejamiento de líneas (match)</h2>
+<p><code>buscarMatchEnPo</code> prueba criterios en orden descendente de confiabilidad y se detiene en el primero que acierta. Cada línea de la OC solo puede emparejarse una vez (<code>matchedIndices</code>).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Orden</th>
+<th>matchType</th>
+<th>Criterio</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>exact_supplier_code</td>
+<td>supplier_sku de la OC igual al código o EAN de la factura.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>homologacion_catalogo</td>
+<td>El código de la factura se traduce con CATALOGO_HOMOLOGACION_SKU (Carozzi, Embonor, Nestlé, Andina) y coincide con el sku_id de la OC.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>exact_sku / exact_barcode</td>
+<td>sku_id de PedidosYa igual al código/EAN, o código de barras igual, o coincidencia por sufijo cuando el código tiene 6 o más dígitos (ceros a la izquierda, dígito verificador).</td>
+</tr>
+<tr>
+<td>3.5</td>
+<td>monto</td>
+<td>El monto facturado coincide con UNA sola línea de la OC (ordenado con descuento o recibido), tolerancia Max($50, 0,2%). Si hay dos candidatos no adivina.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>fuzzy_text</td>
+<td>Similitud textual (Jaccard con bonos de marca) con umbral mínimo de 0,38.</td>
+</tr>
+<tr>
+<td>–</td>
+<td>none</td>
+<td>Sin match: la línea queda como SKU_NO_EN_OC.</td>
+</tr>
+</tbody></table></div>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Las &quot;5 vías&quot; del match son: (1) código del proveedor, (2) catálogo de homologación, (3) SKU PedidosYa / EAN, (3.5) monto y (4) similitud textual. El emparejamiento por monto se ejecuta antes del texto.</th>
+</tr></thead><tbody>
+</tbody></table></div>
+<h2 class="section-title">4.6 Factores de empaque (caja vs unidad)</h2>
+<p>Cuando la factura viene en cajas y la OC en unidades, la cantidad recibida es un múltiplo entero de la facturada. <code>analizarDiscrepanciaItem</code> detecta el factor así:</p>
+<p>Extrae candidatos de la descripción con expresiones regulares: multi-pack (<code>6x4</code> = 24), sufijo multiplicador (<code>x 12</code>), pack/unidades (<code>pack x 6</code>, <code>12 botellas</code>) y empaque inicial (<code>15x250g</code>).</p>
+<p>Los candidatos se anteponen a la lista de factores comunes: 2, 3, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 21, 24, 25, 30, 36, 40, 42, 48, 50, 60, 100, 240.</p>
+<p>Un factor <em>f</em> se acepta si: (A) la razón recibido/facturado ≈ <em>f</em> y el monto cuadra (±$500) o el precio/<em>f</em> coincide con el costo (±$5); (B) precio facturado / <em>f</em> coincide con el costo OC (±$5); o (C) en bebidas con ILA, precio / <em>f</em> coincide con costo + impuesto interno (±$5).</p>
+<p>Si ninguno sirve, <code>inferirFactorEmpaque</code> deduce el factor desde el precio (entre 2 y 500), pero solo si la cantidad ordenada o recibida dividida por la facturada lo confirma.</p>
+<p>Si hay razón entera de caja pero el precio no lo confirma, la línea queda como <code>REVISAR_UOM</code> y <strong>no se genera reclamo</strong>.</p>
+<h2 class="section-title">4.7 Productos pesables</h2>
+<p>Se considera pesable si la OC lo marca (<code>product_type = PESABLE</code> o <code>is_weightable</code>), si la unidad es KG/GR/LT, si la descripción contiene palabras como <em>pechuga, lomo, queso, jamón, palta…</em> con cantidades no enteras, o si la condición de aforo del proveedor dice PESABLE. En BigQuery los pesables se convierten de gramos a kilos (cantidades ÷ 1.000, costo unitario × 1.000).</p>
+<p>Tolerancia de merma: <strong>2,5%</strong> por defecto o la definida en la Tabla de Aforos (mínimo 0,5%). Si el precio coincide (±$2) y la variación es menor a la tolerancia, o el valor de la diferencia es ≤ $1.500, la línea queda <code>RECEPCION_CONFORME_PESABLE</code>. Si la excede, se reclama solo el exceso no cubierto por la tolerancia.</p>
+<h2 class="section-title">4.8 Cálculo de descalces</h2>
+<p><code>Faltante físico = UnidadesFaltantes x PrecioFacturado</code></p>
+<p><code>Sobreprecio (PPV)  = (PrecioFacturado - CostoOC) x Min(QtyRecibida, QtyFacturada)</code></p>
+<p><code>Invariante         = ninguna línea reclama más que su propio valor facturado</code></p>
+<p>El sobreprecio solo se aplica sobre unidades recibidas y facturadas, porque las no recibidas ya se reclaman completas como faltante. Si la suma de reclamos supera el valor de la línea, se recorta el sobreprecio.</p>
+<h2 class="section-title">4.9 Aforos y lista blanca</h2>
+<p>La <strong>Tabla de Aforos Chile</strong> (Google Sheet) indica por proveedor si hay retención preventiva, tolerancia, Category Manager y si es <strong>lista blanca</strong> (no se retiene sin escalar al responsable comercial). Se combina con los datos del reporte SAP 3WM (<code>monto_aforo</code>, <code>documento_aforo</code>, <code>status_aforo</code>). Si el Sheet no responde, se usa un catálogo en memoria de 32 proveedores clave (<code>CATALOGO_AFOROS_MEMORIA_32</code>).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Condición</th>
+<th>Qué implica para el cruce</th>
+</tr></thead><tbody>
+<tr>
+<td>Lista blanca / sin aforo (recepción ciega)</td>
+<td>No se cuenta en el andén; el análisis SKU x SKU detecta faltantes de forma retroactiva y habilita reclamo por NC.</td>
+</tr>
+<tr>
+<td>Pesables y mermas</td>
+<td>Se aplica tolerancia comercial antes de reclamar.</td>
+</tr>
+<tr>
+<td>Aforado con retención</td>
+<td>La verificación física se cruza contra el ledger de retenciones.</td>
+</tr>
+<tr>
+<td>Factores de empaque</td>
+<td>Conversión caja/unidad entre DTE y OC.</td>
+</tr>
+<tr>
+<td>PPV vs faltante físico</td>
+<td>Se separan el sobreprecio unitario y la mercadería no recibida.</td>
+</tr>
+</tbody></table></div>
+<h1 class="chapter-title">5. Configuración, fuentes de datos y credenciales</h1>
+<h2 class="section-title">5.1 Constantes de configuración por módulo</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Constante</th>
+<th>Archivo</th>
+<th>Contenido</th>
+</tr></thead><tbody>
+<tr>
+<td>AXTEROID_CONFIG</td>
+<td>AxteroidAPI.gs</td>
+<td>BASE_URL, COMPANY_CODE (6202), COUNTRY_CODE (cl), DEFAULT_WORKSPACE (Delivery Hero Stores Chile), ALT_WORKSPACE (PedidosYa Chile), MASTER_TOKEN, CAROZZI_TAX_ID, TIMEOUT_MS.</td>
+</tr>
+<tr>
+<td>BQ_CONFIG</td>
+<td>BigQueryAPI.gs</td>
+<td>Proyecto de facturación peya-chile, nombres de tablas, COMPANY_CODE, GLOBAL_ENTITY_ID (PY_CL) y TTL de caché por tabla.</td>
+</tr>
+<tr>
+<td>SHEETS_CONFIG</td>
+<td>SheetsAPI.gs</td>
+<td>IDs y GID por defecto del Sheet de casos y del Sheet de Aforos Chile.</td>
+</tr>
+<tr>
+<td>AGENTS_CONFIG</td>
+<td>AutonomousAgents.gs</td>
+<td>Parámetros de los dos agentes, claves de estado y límites de almacenamiento.</td>
+</tr>
+<tr>
+<td>CATALOGO_HOMOLOGACION_SKU</td>
+<td>CruceEngine.gs</td>
+<td>Mapa código proveedor → SKU PedidosYa (Carozzi/Embonor, Nestlé, Andina).</td>
+</tr>
+<tr>
+<td>ABREVIATURAS_CHILE</td>
+<td>CruceEngine.gs</td>
+<td>Abreviaturas comerciales (cer, lt, vd, pt, andi, s_alc…) para normalizar texto.</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">5.2 Tablas de BigQuery utilizadas</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Tabla</th>
+<th>Uso</th>
+<th>Refresco (SLA)</th>
+</tr></thead><tbody>
+<tr>
+<td>peya-datamarts-pro.dm_dmarts.purchase_orders_sku_level</td>
+<td>Fuente principal: OC y recepción a nivel SKU.</td>
+<td>Cada 4 a 6 horas</td>
+</tr>
+<tr>
+<td>peya-bi-tools-pro.il_qcommerce.dim_vendor_product</td>
+<td>Maestro de producto/proveedor: homologación SKU, EAN y código del proveedor.</td>
+<td>24 horas</td>
+</tr>
+<tr>
+<td>peya-datamarts-pro.dm_fintech.sap_report_3wm</td>
+<td>Reporte contable 3WM: diferencias, documento y monto de aforo.</td>
+<td>24 horas</td>
+</tr>
+<tr>
+<td>peya-data-origins-pro.cl_dmarts.purchase_orders</td>
+<td>Respaldo en tiempo casi real para OC del día.</td>
+<td>Origen</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">5.3 ScriptProperties</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Clave</th>
+<th>Uso</th>
+</tr></thead><tbody>
+<tr>
+<td>AXTEROID_TOKEN</td>
+<td>Token de Axteroid. Si no existe o falla con 401/403, se usa MASTER_TOKEN.</td>
+</tr>
+<tr>
+<td>ALERT_EMAIL</td>
+<td>Destinatario del email proactivo de descalces.</td>
+</tr>
+<tr>
+<td>THRESHOLD_ALERT_CLP</td>
+<td>Umbral de descalce para enviar alerta (por defecto 1.000.000).</td>
+</tr>
+<tr>
+<td>CASES_SPREADSHEET_ID</td>
+<td>Sheet maestro de casos (Tribu).</td>
+</tr>
+<tr>
+<td>AFOROS_SPREADSHEET_ID</td>
+<td>Sheet de la Tabla de Aforos Chile.</td>
+</tr>
+<tr>
+<td>LAST_SYNC_TIME, LAST_SYNC_STATUS, LAST_SYNC_DESCALCE</td>
+<td>Estado de la última sincronización diaria.</td>
+</tr>
+<tr>
+<td>Claves AGENTS_*</td>
+<td>Historial, cola y último ciclo de los agentes, guardados en trozos de 8.000 caracteres (AGENTS_PROCESSED_INVOICES_&lt;n&gt; y _N, AGENTS_PENDING_QUEUE_&lt;n&gt; y _N) más AGENTS_LAST_RUN (resumen del último ciclo).</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">5.4 Caché inteligente de BigQuery</h2>
+<p>Para reducir consumo, las OC se guardan en memoria de ejecución y en <code>CacheService</code> (límite de 95 KB por clave) con TTL alineado al SLA de cada tabla (4 h para <code>PO_SKU_LEVEL</code>, 6 h para <code>DIM_VENDOR_PRODUCT</code> y <code>SAP_3WM</code>, 15 min para metadatos). La caché se invalida automáticamente cuando <code>INFORMATION_SCHEMA</code> / <code>__TABLES__</code> indica que BigQuery se refrescó (consulta de 0 bytes escaneados) mediante un <em>epoch</em> de caché. <code>BQ_CACHE_SCHEMA = &quot;d3&quot;</code> versiona el formato: subirlo invalida entradas antiguas. <code>BQ_TELEMETRY</code> cuenta consultas ejecutadas, consultas ahorradas por caché y aciertos del fallback de origen.</p>
+<h1 class="chapter-title">6. Modelos de datos (objetos que circulan entre módulos)</h1>
+<h2 class="section-title">6.1 Factura parseada (`parseDteXml`) = `invoiceData`</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>folio, tipo_dte, fecha_emision</td>
+<td>string</td>
+<td>Folio, tipo (33, 34, 56, 61…) y fecha de emisión (FchEmis).</td>
+</tr>
+<tr>
+<td>emisor</td>
+<td>objeto</td>
+<td>{ rut, razon_social, giro }.</td>
+</tr>
+<tr>
+<td>receptor</td>
+<td>objeto</td>
+<td>{ rut, razon_social, direccion, comuna }.</td>
+</tr>
+<tr>
+<td>totales</td>
+<td>objeto</td>
+<td>{ neto, iva, total, impuesto_interno }. impuesto_interno suma los ImptoReten/MontoImp (ILA).</td>
+</tr>
+<tr>
+<td>referencias[]</td>
+<td>array</td>
+<td>{ tipo, folio, fecha, razon, cod_ref, is_po }. is_po indica que la referencia es una orden de compra.</td>
+</tr>
+<tr>
+<td>items[]</td>
+<td>array</td>
+<td>{ linea, codigo, tipo_codigo, ean, codigos_alternos[], descripcion, descripcion_adicional, cantidad_facturada, unidad_medida, precio_facturado, monto_facturado }.</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">6.2 Orden de compra (`getPurchaseOrderItems` / `getMassivePurchaseOrders`) = `poData`</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Campo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>po_found, po_order_id, po_number, base_digits</td>
+<td>Si existe, identificador formateado (PO######) y dígitos base.</td>
+</tr>
+<tr>
+<td>warehouse_name / store_name, order_status, supplier_name, supplier_tax_id</td>
+<td>Bodega (por defecto CH_36_CD_Chile), estado y proveedor (el RUT puede venir del 3WM).</td>
+</tr>
+<tr>
+<td>total_ordenado_neto, total_recepcionado_neto</td>
+<td>Totales a nivel OC. Se usan como recepcionado oficial de bodega.</td>
+</tr>
+<tr>
+<td>dif_ml, diferencia_ml, diferencia_preliminar_clp</td>
+<td>Diferencia preliminar calculada en origen.</td>
+</tr>
+<tr>
+<td>monto_aforo, documento_aforo, status_aforo, aforo_info</td>
+<td>Datos de aforo provenientes del SAP 3WM.</td>
+</tr>
+<tr>
+<td>sap_3wm</td>
+<td>Registro del reporte SAP 3WM (incluye found, vendor_id, total_difference).</td>
+</tr>
+<tr>
+<td>items[]</td>
+<td>Líneas de la OC (ver tabla siguiente).</td>
+</tr>
+</tbody></table></div>
+<p><strong>Campos de cada ítem de la OC:</strong></p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Campo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>sku_id, barcode, barcodes[], supplier_sku, product_name</td>
+<td>Identificación: SKU PedidosYa, códigos de barras, código del proveedor y nombre.</td>
+</tr>
+<tr>
+<td>product_type, is_weightable</td>
+<td>PESABLE o UNIDAD.</td>
+</tr>
+<tr>
+<td>ordered_qty_real</td>
+<td>Cantidad realmente ordenada (ordered_qty_final).</td>
+</tr>
+<tr>
+<td>ordered_amount_after_discount</td>
+<td>Monto ordenado con descuento y sin impuesto; sirve para el match por monto.</td>
+</tr>
+<tr>
+<td>received_qty_final</td>
+<td>Cantidad recepcionada final.</td>
+</tr>
+<tr>
+<td>unit_cost_after_discount_lc_final, cost_unit_lc</td>
+<td>Costo unitario después de descuento.</td>
+</tr>
+<tr>
+<td>internal_tax_lc</td>
+<td>Impuesto interno (ILA) unitario.</td>
+</tr>
+<tr>
+<td>total_amount_lc, amt_ordered_lc, amt_delivered_lc</td>
+<td>Montos totales de la línea.</td>
+</tr>
+<tr>
+<td>quantity_ordered, quantity_delivered</td>
+<td>Alias heredados; hoy ambos reciben la cantidad recepcionada (ver riesgo n.º 6).</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">6.3 Resultado del cruce (`ejecutarCruceSkuPorSku`)</h2>
+<p>Devuelve <code>{ resumen, lineas, items_oc_no_facturados }</code>.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Campo de resumen</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>folio_factura, fecha_emision, proveedor_rut, proveedor_nombre, po_referencia, almacen, estado_po, tipo_dte</td>
+<td>Identificación del documento y de la OC.</td>
+</tr>
+<tr>
+<td>iva_factura, impuesto_interno_factura</td>
+<td>Impuestos del DTE.</td>
+</tr>
+<tr>
+<td>total_facturado_neto, total_facturado_comparable</td>
+<td>Neto facturado y neto + ILA.</td>
+</tr>
+<tr>
+<td>total_recepcionado_neto</td>
+<td>Recepcionado oficial de bodega (o suma de líneas si no hay dato de OC).</td>
+</tr>
+<tr>
+<td>dif_ml (= diferencia_ml = diferencia_total_neta)</td>
+<td>Cuadratura oficial.</td>
+</tr>
+<tr>
+<td>total_monto_a_reclamar</td>
+<td>Max(0, dif_ml).</td>
+</tr>
+<tr>
+<td>total_faltante_recepcion, total_descalce_precio, total_no_en_oc</td>
+<td>Desglose del monto a reclamar por causa: faltante físico, sobreprecio e ítems no presentes en la OC.</td>
+</tr>
+<tr>
+<td>monto_aforo, documento_aforo, status_aforo, aforo_info, sap_3wm</td>
+<td>Aforo y datos SAP unificados.</td>
+</tr>
+<tr>
+<td>origen_aforo, aviso_aforo</td>
+<td>Origen de la condición de aforo (HOJA_EN_VIVO, CATALOGO_RESPALDO o SIN_REGISTRO) y texto de advertencia cuando no sale de la Tabla de Aforos en vivo.</td>
+</tr>
+<tr>
+<td>total_lineas_factura, lineas_conformes, lineas_con_descalce, estado_general, diagnostico_global</td>
+<td>estado_general es CON_DESCALCE si dif_ml &gt; 0, si no CALCE_CONFORME.</td>
+</tr>
+</tbody></table></div>
+<p>Cada elemento de <code>lineas</code> contiene los datos de factura (<code>linea_factura</code>, <code>codigo_factura</code>, <code>cantidad_facturada</code>, <code>precio_facturado</code>, <code>monto_facturado</code>…), los de la OC (<code>sku_oc</code>, <code>supplier_sku_oc</code>, <code>cantidad_oc_ordenada</code>, <code>cantidad_oc_recepcionada</code>, <code>costo_unitario_oc</code>, <code>monto_recepcionado</code>…) y el diagnóstico (<code>diferencia_unidades</code>, <code>diferencia_precio_unit</code>, <code>diferencia_monto_neta</code>, <code>monto_a_reclamar</code>, <code>tipo_descalce</code>, <code>severidad</code>, <code>emparejado_por</code>, <code>observacion</code>, <code>accion_correctiva</code>, <code>factor_empaque</code>). Para la interfaz, cada línea trae además <code>cantidad_recepcionada_efectiva</code>, <code>cantidad_ordenada_efectiva</code> y <code>costo_oc_efectivo</code> (expresados en la unidad de la factura, ya aplicado el factor de empaque), y <code>monto_nc_cantidad</code> / <code>monto_nc_precio</code> (desglose del reclamo por faltante y por precio).</p>
+<h1 class="chapter-title">7. Referencia de funciones: CruceEngine.gs</h1>
+<p>Motor de conciliación 1 a 1 SKU x SKU entre facturas (DTE) y órdenes de compra (BigQuery). Es el corazón del sistema; todas las demás capas lo invocan.</p>
+<h3 class="sub-title">ejecutarCruceSkuPorSku</h3>
+<p><code>function ejecutarCruceSkuPorSku(invoiceData, poData)</code></p>
+<p>Ejecuta el cruce completo de una factura (o factura consolidada) contra su OC. Lanza <code>Error</code> si la factura no trae <code>items</code>.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>invoiceData</td>
+<td>Object</td>
+<td>Factura parseada (ver 6.1) o la factura consolidada que arma apiConsolidateAndReconcilePo. Obligatorio: items. Usa emisor.rut, totales.impuesto_interno, totales.iva, folio, fecha_emision, tipo_dte.</td>
+</tr>
+<tr>
+<td>poData</td>
+<td>Object</td>
+<td>Datos de la OC (ver 6.2). Si es null o po_found = false, todas las líneas salen como OC_NO_ENCONTRADA.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Objeto <code>{ resumen, lineas, items_oc_no_facturados }</code> (ver 6.3).</p>
+<p><strong>Paso 1:</strong> normaliza cada línea con <code>normalizarPrecioItemFactura</code> (precio efectivo).</p>
+<p><strong>Paso 2:</strong> arma <code>aforoInfo</code>: parte de <code>poData.aforo_info</code>, lo completa con la Tabla de Aforos (<code>obtenerCondicionAforoProveedor</code>) y lo unifica con el reporte SAP 3WM. Si la consulta falla, solo se registra un aviso en el log y se sigue.</p>
+<p><strong>Paso 3:</strong> por cada línea, <code>buscarMatchEnPo</code>; si no hay match, <code>SKU_NO_EN_OC</code>; si hay, <code>analizarDiscrepanciaItem</code>.</p>
+<p><strong>Paso 4:</strong> las líneas de la OC no emparejadas pasan a <code>items_oc_no_facturados</code> (pendientes o remanentes).</p>
+<p><strong>Paso 5:</strong> calcula la cuadratura oficial (<code>dif_ml</code>) con la base comparable y arma el diagnóstico; si el proveedor es de lista blanca, agrega una advertencia de no retener sin escalamiento.</p>
+<h3 class="sub-title">buscarMatchEnPo</h3>
+<p><code>function buscarMatchEnPo(invItem, poItems, matchedIndices)</code></p>
+<p>Encuentra la línea de la OC que corresponde a una línea de factura, probando criterios de mayor a menor confiabilidad (ver 4.5).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>invItem</td>
+<td>Object</td>
+<td>Línea de factura: usa codigo, ean/codigo_ean, descripcion, monto_facturado.</td>
+</tr>
+<tr>
+<td>poItems</td>
+<td>Array</td>
+<td>Líneas de la OC: usa supplier_sku, sku_id, barcodes[], product_name.</td>
+</tr>
+<tr>
+<td>matchedIndices</td>
+<td>Set&lt;number&gt;</td>
+<td>Índices de la OC ya emparejados; se omiten para no usar una línea dos veces.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> <code>{ poItem, index, matchType, [score], [diferencia_monto] }</code>. Sin match: <code>{ poItem: null, index: -1, matchType: &quot;none&quot; }</code>.</p>
+<p>Las comparaciones son en minúsculas y sin espacios. La coincidencia por sufijo de código de barras exige longitud ≥ 6 para evitar falsos positivos (<code>endsWith(&quot;&quot;)</code> siempre es verdadero).</p>
+<h3 class="sub-title">buscarMatchPorMonto</h3>
+<p><code>function buscarMatchPorMonto(invItem, poItems, matchedIndices)</code></p>
+<p>Empareja por valor monetario: busca la línea de la OC cuyo monto ordenado con descuento (<code>ordered_amount_after_discount</code>) o recibido (<code>costo x recibido</code>) coincide con el monto facturado. Solo responde cuando hay <strong>un único</strong> candidato.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>invItem</td>
+<td>Object</td>
+<td>Línea de factura; se usa monto_facturado.</td>
+</tr>
+<tr>
+<td>poItems</td>
+<td>Array</td>
+<td>Líneas de la OC.</td>
+</tr>
+<tr>
+<td>matchedIndices</td>
+<td>Set&lt;number&gt;</td>
+<td>Índices ya emparejados.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> <code>{ index, diferencia }</code>; <code>index = -1</code> si no hay candidato o es ambiguo. Tolerancia <code>Max($50, 0,2% del monto)</code>.</p>
+<h3 class="sub-title">precioEfectivoFactura</h3>
+<p><code>function precioEfectivoFactura(cantidad, precio, monto)</code></p>
+<p>Devuelve el precio unitario realmente cobrado (ver 4.4).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>cantidad</td>
+<td>number</td>
+<td>Cantidad facturada (QtyItem).</td>
+</tr>
+<tr>
+<td>precio</td>
+<td>number</td>
+<td>Precio de lista (PrcItem).</td>
+</tr>
+<tr>
+<td>monto</td>
+<td>number</td>
+<td>Monto neto de la línea (MontoItem).</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> El <code>precio</code> si <code>cantidad x precio</code> coincide con <code>monto</code> (tolerancia <code>Max($50, 0,5%)</code>); si no, <code>monto / cantidad</code>. Si cantidad o monto son ≤ 0, devuelve <code>precio</code>.</p>
+<h3 class="sub-title">normalizarPrecioItemFactura</h3>
+<p><code>function normalizarPrecioItemFactura(it)</code></p>
+<p>Devuelve una copia de la línea de factura con <code>precio_facturado</code> reemplazado por el precio efectivo. Conserva trazabilidad en <code>precio_lista_facturado</code> y <code>descuento_linea</code>.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>it</td>
+<td>Object</td>
+<td>Línea de factura con cantidad_facturada, precio_facturado, monto_facturado.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> La misma línea si el precio efectivo es igual al de lista; si no, una copia con los campos adicionales.</p>
+<h3 class="sub-title">esRatioDeCaja</h3>
+<p><code>function esRatioDeCaja(ratio)</code></p>
+<p>¿La relación recibido/facturado parece un factor de caja? Sirve para no reclamar automáticamente cuando el precio no confirma el factor.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>ratio</td>
+<td>number</td>
+<td>Cantidad recibida (efectiva) dividida por cantidad facturada.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> <code>true</code> si <code>ratio &gt;= 2</code> y está a menos de 0,1 de un entero.</p>
+<h3 class="sub-title">inferirFactorEmpaque</h3>
+<p><code>function inferirFactorEmpaque(precio, costo, qtyFacturada, qtyOrdenada, qtyRecibida)</code></p>
+<p>Deduce un factor de empaque a partir del precio, para casos fuera de la lista fija (cajas de 7, de 160 unidades…).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>precio</td>
+<td>number</td>
+<td>Precio facturado.</td>
+</tr>
+<tr>
+<td>costo</td>
+<td>number</td>
+<td>Costo unitario de la OC.</td>
+</tr>
+<tr>
+<td>qtyFacturada</td>
+<td>number</td>
+<td>Cantidad facturada.</td>
+</tr>
+<tr>
+<td>qtyOrdenada</td>
+<td>number</td>
+<td>Cantidad ordenada real (ordered_qty_real).</td>
+</tr>
+<tr>
+<td>qtyRecibida</td>
+<td>number</td>
+<td>Cantidad recepcionada.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> El factor entero (2 a 500) o <code>0</code> si no hay un factor claro.</p>
+<p>El factor candidato es <code>round(precio / costo)</code> y debe cumplir <code>|precio/f − costo| ≤ Max($5, 0,5% del costo)</code>.</p>
+<p>Solo vale si la cantidad ordenada o la recibida, dividida por la facturada, ≈ f (±0,1). Sin esa confirmación, con costos bajos casi cualquier precio &quot;calzaría&quot; y se escondería un sobreprecio real.</p>
+<h3 class="sub-title">esProductoPesable</h3>
+<p><code>function esProductoPesable(invItem, poItem, aforoInfo)</code></p>
+<p>Detecta si un ítem es pesable (carnes, cecinas, quesos, frutas y verduras).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>invItem</td>
+<td>Object</td>
+<td>Línea de factura (unidad_medida, descripcion, cantidad_facturada).</td>
+</tr>
+<tr>
+<td>poItem</td>
+<td>Object</td>
+<td>Línea de OC (product_type, is_weightable, product_name, cantidades).</td>
+</tr>
+<tr>
+<td>aforoInfo</td>
+<td>Object</td>
+<td>Condición de aforo del proveedor; si condicion_aforo contiene PESABLE, devuelve true.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> <code>boolean</code>. Criterios: marca en la OC; UOM en KG/KGM/KILO(S)/GR/GRM/LT/LTR/LITRO(S); palabra clave en la descripción con cantidades no enteras; condición de aforo.</p>
+<h3 class="sub-title">obtenerToleranciaPesable</h3>
+<p><code>function obtenerToleranciaPesable(aforoInfo)</code></p>
+<p>Umbral de merma comercial para pesables.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>aforoInfo</td>
+<td>Object</td>
+<td>Si trae tolerancia (texto como &quot;3%&quot; o &quot;2,5&quot;), se usa ese valor.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Fracción decimal. Por defecto <code>0.025</code> (2,5%); el mínimo permitido es <code>0.005</code>.</p>
+<h3 class="sub-title">analizarDiscrepanciaItem</h3>
+<p><code>function analizarDiscrepanciaItem(invItem, poItem, poData, aforoInfo)</code></p>
+<p>Núcleo del análisis: dado un par factura/OC ya emparejado, detecta factor de empaque, tolera pesables y calcula faltantes, sobreprecios y sobrellegadas.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>invItem</td>
+<td>Object</td>
+<td>Línea de factura con precio efectivo.</td>
+</tr>
+<tr>
+<td>poItem</td>
+<td>Object</td>
+<td>Línea de OC emparejada.</td>
+</tr>
+<tr>
+<td>poData</td>
+<td>Object</td>
+<td>Cabecera de la OC; se usa warehouse_name y order_status en mensajes.</td>
+</tr>
+<tr>
+<td>aforoInfo</td>
+<td>Object</td>
+<td>Aforo unificado (tolerancia de pesables).</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Objeto con <code>tiene_descalce</code>, <code>severidad</code>, <code>tipo_descalce</code>, <code>diferencia_unidades</code>, <code>diferencia_precio_unit</code>, <code>diferencia_monto_neta</code>, <code>monto_a_reclamar</code>, <code>monto_faltante</code>, <code>monto_sobreprecio</code>, <code>monto_recepcionado</code>, <code>factor_empaque</code>, <code>observacion</code>, <code>accion_correctiva</code>.</p>
+<p><strong>Orden de decisión:</strong> (1) recepción vacía → <code>RECEPCION_VACIA</code>, sin reclamo; (2) calce por factor de empaque → <code>CALCE_UOM_OK</code>; (3) pesable dentro de merma → <code>RECEPCION_CONFORME_PESABLE</code>; (4) calce perfecto (|dif cantidad| &lt; 0,01 y precio ±$2 o monto ±$5) → <code>CALCE_100_OK</code>; (4b) cantidad conforme y precio menor → <code>PRECIO_FAVORABLE</code>; (5) descalces reales.</p>
+<p><strong>Descalces reales:</strong> <code>hayFaltante</code> si recibido efectivo &lt; facturado − 0,01; <code>haySobreprecio</code> si precio − costo efectivo &gt; $2 y hay unidades con precio; <code>posibleUnidadDistinta</code> si sobra cantidad con razón de caja no confirmada.</p>
+<p><strong>Tolerancias fijas:</strong> precio ±$2; cantidad 0,01; monto de empaque ±$500; precio de factor ±$5.</p>
+<p><strong>Cantidades:</strong> la recepción vacía (<code>null</code>/<code>undefined</code>) se distingue de 0 para evitar <code>NaN</code>.</p>
+<h3 class="sub-title">normalizarTexto</h3>
+<p><code>function normalizarTexto(txt)</code></p>
+<p>Normaliza texto para comparaciones: minúsculas, sin tildes, convierte <code>s/alc</code>, <code>s/g</code>, <code>c/g</code>, elimina unidades de medida (<code>500 cc</code>, <code>1 lt</code>, <code>250 gr</code>…), símbolos y expande <code>ABREVIATURAS_CHILE</code>.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>txt</td>
+<td>string</td>
+<td>Descripción de producto.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Cadena normalizada (cadena vacía si <code>txt</code> es nulo).</p>
+<h3 class="sub-title">calcularSimilitudTextos</h3>
+<p><code>function calcularSimilitudTextos(str1, str2)</code></p>
+<p>Similitud tipo Jaccard con bonos. Tokens de al menos 2 caracteres.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>str1</td>
+<td>string</td>
+<td>Texto normalizado (factura).</td>
+</tr>
+<tr>
+<td>str2</td>
+<td>string</td>
+<td>Texto normalizado (OC).</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Número entre 0 y 1.</p>
+<p>Token idéntico suma 1 a la intersección y +0,08 de bono si mide ≥ 4 caracteres.</p>
+<p>Prefijo (palabras ≥ 4 caracteres que comienzan igual) suma 0,8 y +0,05 de bono.</p>
+<p>Resultado = <code>Min(1, jaccard + bonus)</code>. El match exige ≥ 0,38.</p>
+<h3 class="sub-title">formatearClp</h3>
+<p><code>function formatearClp(monto)</code></p>
+<p>Formatea un monto en pesos chilenos redondeado, con locale <code>es-CL</code> (<code>1.234.567</code>).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>monto</td>
+<td>number</td>
+<td>Monto a formatear (nulo = 0).</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> string.</p>
+<h3 class="sub-title">generarDiagnosticoGlobal</h3>
+<p><code>function generarDiagnosticoGlobal(montoReclamar, lineasDescalce, totalLineas)</code></p>
+<p>Texto ejecutivo del resultado.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>montoReclamar</td>
+<td>number</td>
+<td>Monto total sugerido a reclamar.</td>
+</tr>
+<tr>
+<td>lineasDescalce</td>
+<td>number</td>
+<td>Cantidad de líneas con discrepancia.</td>
+</tr>
+<tr>
+<td>totalLineas</td>
+<td>number</td>
+<td>Total de líneas de la factura.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> &quot;Factura conforme al 100%…&quot; si no hay descalce; si no, &quot;Atención: se detectaron X de Y líneas… Monto total sugerido a reclamar: $…&quot;.</p>
+<h3 class="sub-title">generarAvisoOrigenAforo</h3>
+<p><code>function generarAvisoOrigenAforo(origen)</code></p>
+<p>Texto de advertencia cuando la condición de aforo no salió de la Tabla de Aforos en vivo. El resultado va en resumen.aviso_aforo (junto con resumen.origen_aforo).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>origen</td>
+<td>string</td>
+<td>&#x27;HOJA_EN_VIVO&#x27;, &#x27;CATALOGO_RESPALDO&#x27;, &#x27;SIN_REGISTRO&#x27; o vacío.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> string: el aviso, o &#x27;&#x27; si el dato es confiable (HOJA_EN_VIVO) o no se conoce el origen.</p>
+<h1 class="chapter-title">8. Referencia de funciones: XmlParser.gs</h1>
+<h3 class="sub-title">parseDteXml</h3>
+<p><code>function parseDteXml(xmlText)</code></p>
+<p>Convierte el XML de un DTE chileno (formato SII) en un objeto estructurado, usando <code>XmlService</code> y búsquedas recursivas por nombre local (ignora namespaces).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>xmlText</td>
+<td>string</td>
+<td>Contenido XML. Se recorta y se elimina el BOM. Lanza Error si está vacío, no es texto o no tiene nodo &lt;DTE&gt;.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Objeto <code>invoiceData</code> (ver 6.1).</p>
+<p><strong>Encabezado:</strong> <code>IdDoc</code> (Folio, TipoDTE, FchEmis), <code>Emisor</code>, <code>Receptor</code>, <code>Totales</code> (MntNeto, IVA, MntTotal) e impuestos adicionales (<code>ImptoReten/MontoImp</code>) sumados como <code>impuesto_interno</code>.</p>
+<p><strong>Referencias:</strong> se limpia el prefijo PO/OC del folio. Una referencia es OC (<code>is_po</code>) si el tipo es 801/CL801/OC/HES, la razón menciona orden/compra/PO, o el folio es numérico de 5 a 10 dígitos. Las referencias a otros DTE (30, 32, 33, 34, 52, 56, 61 y sus variantes CL) <strong>nunca</strong> se consideran OC.</p>
+<p><strong>Ítems:</strong> una línea puede traer varios <code>CdgItem</code> (ej. código interno + EAN13); se conservan todos en <code>codigos_alternos</code>. El EAN es el código tipado EAN/DUN/UPC/GTIN o uno numérico de 8 a 14 dígitos distinto del primero. La unidad por defecto es <code>UN</code>.</p>
+<h3 class="sub-title">findElementRecursive</h3>
+<p><code>function findElementRecursive(element, localName)</code></p>
+<p>Busca en profundidad el primer elemento con ese nombre (sin distinguir mayúsculas).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>element</td>
+<td>XmlService.Element</td>
+<td>Nodo desde el que se busca.</td>
+</tr>
+<tr>
+<td>localName</td>
+<td>string</td>
+<td>Nombre local del elemento.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Elemento o <code>null</code>.</p>
+<h3 class="sub-title">findAllElementsRecursive</h3>
+<p><code>function findAllElementsRecursive(element, localName)</code></p>
+<p>Busca recursivamente todos los elementos con ese nombre. No desciende dentro de un elemento ya encontrado.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>element</td>
+<td>XmlService.Element</td>
+<td>Nodo raíz de la búsqueda.</td>
+</tr>
+<tr>
+<td>localName</td>
+<td>string</td>
+<td>Nombre local.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Array de elementos (vacío si no hay).</p>
+<h3 class="sub-title">getElementText</h3>
+<p><code>function getElementText(parent, localName)</code></p>
+<p>Texto recortado del primer descendiente con ese nombre.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>parent</td>
+<td>XmlService.Element</td>
+<td>Elemento padre.</td>
+</tr>
+<tr>
+<td>localName</td>
+<td>string</td>
+<td>Nombre local del hijo.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> string (vacío si no existe).</p>
+<h1 class="chapter-title">9. Referencia de funciones: AxteroidAPI.gs</h1>
+<p>Cliente REST de Axteroid (<code>https://services.axteroid.com</code>). Cada petición lleva el encabezado <code>x-ax-workspace</code> (por defecto el workspace de Delivery Hero Stores Chile, Sociedad 6202; alterno: PedidosYa Chile).</p>
+<h3 class="sub-title">callAxteroidApi</h3>
+<p><code>function callAxteroidApi(endpoint, options = {})</code></p>
+<p>Punto único de salida hacia Axteroid. Aplica autenticación, control de velocidad y reintentos.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>endpoint</td>
+<td>string</td>
+<td>Ruta relativa, por ejemplo /rec-docs.</td>
+</tr>
+<tr>
+<td>options.workspace</td>
+<td>string</td>
+<td>Workspace acc_.... Si no empieza con acc_ se usa el por defecto.</td>
+</tr>
+<tr>
+<td>options.params</td>
+<td>Object</td>
+<td>Parámetros de query; se omiten los nulos, indefinidos o vacíos y se codifican con encodeURIComponent.</td>
+</tr>
+<tr>
+<td>options.method</td>
+<td>string</td>
+<td>Método HTTP. Por defecto get.</td>
+</tr>
+<tr>
+<td>options.accept</td>
+<td>string</td>
+<td>Tipo esperado. Por defecto application/json.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> JSON parseado si <code>accept</code> es JSON; texto si es XML; <code>Blob</code> en otros casos. Lanza <code>Error(&quot;Error en API Axteroid (código)…&quot;)</code> si el HTTP es ≥ 400.</p>
+<p>Espera 210 ms antes de cada llamada (límite de ~200 ms de Axteroid).</p>
+<p>Ante HTTP 429 espera 400 ms y reintenta una vez.</p>
+<p>Ante 401/403 reintenta con <code>MASTER_TOKEN</code> si el token de ScriptProperties falló.</p>
+<h3 class="sub-title">searchAxteroidDocs</h3>
+<p><code>function searchAxteroidDocs(filters = {})</code></p>
+<p>Busca facturas recibidas (<code>/rec-docs</code>) en el workspace indicado y, si procede, en el alterno.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>filters.serial</td>
+<td>string</td>
+<td>Folio del documento.</td>
+</tr>
+<tr>
+<td>filters.tax_id</td>
+<td>string</td>
+<td>RUT del emisor (se limpian los puntos y se pasa a mayúsculas).</td>
+</tr>
+<tr>
+<td>filters.date__gte / date__lte</td>
+<td>string</td>
+<td>Rango de fechas.</td>
+</tr>
+<tr>
+<td>filters.order_reference</td>
+<td>string</td>
+<td>Referencia de orden de compra.</td>
+</tr>
+<tr>
+<td>filters.type</td>
+<td>string</td>
+<td>Tipo de DTE. Por defecto CL33. ALL (o allow_all_types) trae todos, incluidas NC.</td>
+</tr>
+<tr>
+<td>filters.page / page_size</td>
+<td>number</td>
+<td>Paginación. page_size por defecto 500, máximo 1000.</td>
+</tr>
+<tr>
+<td>filters.fetchAll / maxPages</td>
+<td>boolean / number</td>
+<td>Recorre páginas adicionales hasta maxPages (por defecto 10).</td>
+</tr>
+<tr>
+<td>filters.workspace</td>
+<td>string</td>
+<td>Workspace; se prueba además el alterno.</td>
+</tr>
+<tr>
+<td>filters.raw_number</td>
+<td>string</td>
+<td>Número crudo ingresado por el usuario.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Objeto con <code>results</code>/<code>documents</code> y metadatos de paginación.</p>
+<h3 class="sub-title">fetchRecentAxteroidInvoices</h3>
+<p><code>function fetchRecentAxteroidInvoices(limit = 2500, workspace = null, options = {})</code></p>
+<p>Obtiene facturas electrónicas recibidas de la Sociedad 6202 con paginación automática, incluyendo facturas (CL33/CL34) y opcionalmente Notas de Crédito (CL61).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>limit</td>
+<td>number</td>
+<td>Máximo de documentos del lote (por defecto 2.500).</td>
+</tr>
+<tr>
+<td>workspace</td>
+<td>string</td>
+<td>Tenant. Por defecto el de la Sociedad 6202.</td>
+</tr>
+<tr>
+<td>options</td>
+<td>Object</td>
+<td>{ page, page_size, maxPages, withMeta, includeCreditNotes }.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Lista de documentos (o objeto con metadatos si <code>withMeta</code>).</p>
+<h3 class="sub-title">searchAxteroidDocsByPo</h3>
+<p><code>function searchAxteroidDocsByPo(poNumber, workspace, options)</code></p>
+<p>Busca todas las facturas de una OC aceptando múltiples formatos de referencia (<code>PO524116</code>, <code>0000523945</code>, <code>523414</code>, <code>000052348939</code>, <code>5238316</code>). Consulta <code>/rec-docs</code> y <code>/rec-docs/woemail</code>; ante sufijos de tienda, además busca por RUT del proveedor. Incorpora las NC vinculadas.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>poNumber</td>
+<td>string</td>
+<td>Número de PO en cualquier formato.</td>
+</tr>
+<tr>
+<td>workspace</td>
+<td>string</td>
+<td>Workspace de Axteroid.</td>
+</tr>
+<tr>
+<td>options</td>
+<td>Object</td>
+<td>Metadatos opcionales de la OC: { supplier_tax_id, supplier_name, warehouse_name, po_date, invoice_numbers }.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Facturas (y NC) asociadas, con totales calculados por <code>aplicarEfectoNc</code>.</p>
+<h3 class="sub-title">axEvaluarNc</h3>
+<p><code>function axEvaluarNc(doc, po, facturas, trustedByQuery)</code></p>
+<p>Decide si una NC (CL61) pertenece a la PO o a las facturas encontradas.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>doc</td>
+<td>Object</td>
+<td>NC cruda.</td>
+</tr>
+<tr>
+<td>po</td>
+<td>string</td>
+<td>PO normalizada (normalizePo).</td>
+</tr>
+<tr>
+<td>facturas</td>
+<td>Array&lt;{folio, rut}&gt;</td>
+<td>Facturas ya encontradas.</td>
+</tr>
+<tr>
+<td>trustedByQuery</td>
+<td>boolean</td>
+<td>true si la NC vino de una consulta por order_reference exacto.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> <code>{ match, via, cod_ref, ref_folios[] }</code>.</p>
+<h3 class="sub-title">buscarNotasCreditoAsociadas</h3>
+<p><code>function buscarNotasCreditoAsociadas(allResults, baseDigits, options, workspacesToTry, seenIds)</code></p>
+<p>Detecta y vincula automáticamente NC de cualquier proveedor. Consulta los dos endpoints pidiendo <code>type=CL61</code>, deduplica por RUT emisor + tipo + folio y marca cada NC con <code>is_nc = true</code>, <code>type = &quot;CL61&quot;</code>, <code>nc_cod_ref</code> y <code>nc_ref_folios</code>.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>allResults</td>
+<td>Array</td>
+<td>Lista acumulada de documentos (se le agregan las NC).</td>
+</tr>
+<tr>
+<td>baseDigits</td>
+<td>string</td>
+<td>Dígitos base de la PO.</td>
+</tr>
+<tr>
+<td>options</td>
+<td>Object</td>
+<td>Metadatos de la OC (RUT/nombre del proveedor, etc.).</td>
+</tr>
+<tr>
+<td>workspacesToTry</td>
+<td>Array&lt;string&gt;</td>
+<td>Workspaces a consultar.</td>
+</tr>
+<tr>
+<td>seenIds</td>
+<td>Set</td>
+<td>IDs ya vistos para evitar duplicados.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Actualiza <code>allResults</code>.</p>
+<h3 class="sub-title">aplicarEfectoNc</h3>
+<p><code>function aplicarEfectoNc(invoices)</code></p>
+<p>Aplica el efecto de cada NC según su <code>CodRef</code> y calcula los totales (ver 4.2). Muta cada documento agregando <code>efecto_nc</code> (<code>ANULA</code> | <code>SIN_EFECTO_MONTOS</code> | <code>DESCUENTA</code>) y <code>anulada</code>.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>invoices</td>
+<td>Array&lt;Object&gt;</td>
+<td>Documentos con { folio, rut, es_nc, monto_neto, monto_total, impuesto_interno, nc_cod_ref, nc_ref_folios }.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> <code>{ facturasNeto, facturasTotal, ncsNeto, ncsTotal, facturasImpuesto, ncsImpuesto, totalFacturadoNeto, totalFacturadoTotal, impuestoInternoNeto, facturasComparable, totalFacturadoComparable }</code>.</p>
+<h3 class="sub-title">Funciones auxiliares de Axteroid</h3>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Función</th>
+<th>Parámetros</th>
+<th>Qué hace</th>
+</tr></thead><tbody>
+<tr>
+<td>getAxteroidToken()</td>
+<td>–</td>
+<td>Token desde ScriptProperties (AXTEROID_TOKEN); si falta usa MASTER_TOKEN.</td>
+</tr>
+<tr>
+<td>parseMontoClean(val)</td>
+<td>val string|number</td>
+<td>Sanitiza montos con comas, puntos o formato a un número limpio.</td>
+</tr>
+<tr>
+<td>formatAxteroidDocResults(data, page)</td>
+<td>data respuesta cruda; page número</td>
+<td>Da formato a los resultados crudos de la API para uso interno.</td>
+</tr>
+<tr>
+<td>axRutKey(rut)</td>
+<td>rut string</td>
+<td>RUT sin puntos ni guion, en mayúsculas (comparar emisores).</td>
+</tr>
+<tr>
+<td>axRutConGuion(rut)</td>
+<td>rut string</td>
+<td>RUT con guion: único formato aceptado por el filtro tax_id (911440008 devuelve 0 resultados).</td>
+</tr>
+<tr>
+<td>axImpuestoInterno(doc)</td>
+<td>doc Object</td>
+<td>Impuestos adicionales (ILA, bebidas azucaradas) sin IVA. Usa taxes del listado o, si falta, total − neto − exento − IVA.</td>
+</tr>
+<tr>
+<td>axFolioKey(folio)</td>
+<td>folio</td>
+<td>Folio sin ceros a la izquierda.</td>
+</tr>
+<tr>
+<td>axDocType(doc)</td>
+<td>doc</td>
+<td>Tipo DTE canónico; unifica NC (CL61/NC/61) como CL61.</td>
+</tr>
+<tr>
+<td>axDocKey(doc)</td>
+<td>doc</td>
+<td>Clave de deduplicación: RUT emisor + tipo + folio (o id si no hay folio).</td>
+</tr>
+<tr>
+<td>axExtraerReferencias(doc)</td>
+<td>doc (references de Axteroid o referencias del XML)</td>
+<td>Referencias uniformes { tipo, folio, cod_ref }; tipo sin prefijo CL.</td>
+</tr>
+<tr>
+<td>getFacturasLocalesPorPo(poDigits)</td>
+<td>poDigits string</td>
+<td>Catálogo offline de 44 facturas de Carozzi en CD36 asociadas a sus OC (respaldo cuando falla el XML).</td>
+</tr>
+<tr>
+<td>extractPoFromReferences(references)</td>
+<td>references Array</td>
+<td>Extrae la OC de las referencias, si existe.</td>
+</tr>
+<tr>
+<td>fetchAxteroidXml(docId, workspace)</td>
+<td>docId ej. do_AAABoO9OqrKXigHH; workspace</td>
+<td>Descarga el XML del documento como texto.</td>
+</tr>
+<tr>
+<td>fetchAxteroidPdfBase64(docId, workspace)</td>
+<td>docId; workspace</td>
+<td>Descarga el PDF como data URL base64.</td>
+</tr>
+</tbody></table></div>
+<h1 class="chapter-title">10. Referencia de funciones: BigQueryAPI.gs</h1>
+<h3 class="sub-title">normalizePo / normalizePoSql / extraerPoBaseDigits</h3>
+<p><code>function normalizePo(raw)</code></p>
+<p><code>function normalizePoSql(col)</code></p>
+<p><code>function extraerPoBaseDigits(poStr)</code></p>
+<p>Normalización única de OC (ver 4.1) y su equivalente en SQL.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>raw</td>
+<td>string|number</td>
+<td>Número de OC en cualquier formato.</td>
+</tr>
+<tr>
+<td>col</td>
+<td>string</td>
+<td>Nombre de columna SQL (po_number, po.po_order_id, todas_pos_relacionadas).</td>
+</tr>
+<tr>
+<td>poStr</td>
+<td>string|number</td>
+<td>OC con posibles sufijos de tienda.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> <code>normalizePo</code> → string de dígitos; <code>normalizePoSql</code> → expresión SQL; <code>extraerPoBaseDigits</code> → número base de 6 dígitos.</p>
+<h3 class="sub-title">getMassivePurchaseOrders</h3>
+<p><code>function getMassivePurchaseOrders(poNumbersList, options)</code></p>
+<p>Consulta <strong>masiva</strong> oficial de OC y SKUs recepcionados en BigQuery: un solo job para todo el lote, con conversión automática de pesables (kg vs gr) y consolidación con SAP 3WM. Es la función que reemplaza a las consultas individuales.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>poNumbersList</td>
+<td>Array&lt;string&gt;|string</td>
+<td>Lista o número de POs.</td>
+</tr>
+<tr>
+<td>options</td>
+<td>Object</td>
+<td>Opciones de la consulta.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Diccionario de POs (<code>poData</code>, ver 6.2) indexado por <code>po_number</code>, <code>PO######</code>, dígitos base y <code>0000</code>+dígitos.</p>
+<p>Lee primero la caché inteligente (memoria → CacheService, clave <code>FULL</code>).</p>
+<p>Las POs que no aparecen en el datamart pasan a <code>getOriginPurchaseOrdersFallback</code>.</p>
+<p>Cada ítem expone <code>received_qty_final</code>, <code>unit_cost_after_discount_lc_final</code>, <code>internal_tax_lc</code>, <code>ordered_qty_real</code>, <code>ordered_amount_after_discount</code> y alias heredados.</p>
+<p>Al terminar vuelca la telemetría (<code>_flushBqTelemetry</code>).</p>
+<h3 class="sub-title">getOriginPurchaseOrdersFallback</h3>
+<p><code>function getOriginPurchaseOrdersFallback(missingDigitsList, sap3wmMap)</code></p>
+<p>Fallback en tiempo casi real a <code>peya-data-origins-pro.cl_dmarts.purchase_orders</code> para OC del mismo día que aún no están en <code>purchase_orders_sku_level</code> (batch de 4 a 6 horas).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>missingDigitsList</td>
+<td>Array&lt;string&gt;</td>
+<td>Dígitos base de POs sin datos en el datamart.</td>
+</tr>
+<tr>
+<td>sap3wmMap</td>
+<td>Object</td>
+<td>Mapa de 3WM ya consultado, para enriquecer aforos.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Mapa de POs con la misma estructura que <code>getMassivePurchaseOrders</code>. Su recepcionado incluye descuento y ILA (versión de esquema de caché <code>d2</code>+).</p>
+<h3 class="sub-title">getSap3wmReportMassive</h3>
+<p><code>function getSap3wmReportMassive(digitsList)</code></p>
+<p>Consulta en lote <code>dm_fintech.sap_report_3wm</code> (Sociedad 6202) para obtener <code>total_invoice_associated_cost</code>, <code>total_po_amount</code>, <code>total_difference</code>, <code>documento_aforo</code>, <code>monto_aforo</code>, <code>status_aforo</code>.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>digitsList</td>
+<td>Array&lt;string&gt;</td>
+<td>Dígitos base de POs, por ejemplo [&quot;521257&quot;, &quot;527477&quot;].</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> Mapa indexado por dígito base. La columna <code>todas_pos_relacionadas</code> puede traer varias OC; el resultado se separa con <code>/\d{5,10}/g</code>.</p>
+<h3 class="sub-title">Especificación Técnica de la Query SQL a sap_report_3wm</h3>
+<p>La consulta ejecutada en BigQuery por getSap3wmReportMassive() es la siguiente:</p>
+<pre><code>SELECT
+  company_code,
+  vendor_id,
+  todas_pos_relacionadas,
+  total_invoice_associated_cost,
+  total_po_amount,
+  total_difference,
+  documento_aforo,
+  monto_aforo,
+  status_aforo
+FROM `peya-datamarts-pro.dm_fintech.sap_report_3wm`
+WHERE company_code = &#x27;6202&#x27;
+  AND REGEXP_CONTAINS(CAST(todas_pos_relacionadas AS STRING), r&#x27;(^|\D)(?:002)?0*(&lt;DIGITOS_OC&gt;)(\D|$)&#x27;)
+ORDER BY total_po_amount DESC;
+</code></pre>
+<p><strong>Origen y Construcción de &lt;DIGITOS_OC&gt;:</strong></p>
+<p>El parámetro &lt;DIGITOS_OC&gt; proviene de la normalización rigurosa de las órdenes de compra consultadas, utilizando la función extraerPoBaseDigits(poStr). Los números de OC se obtienen desde: (a) el buscador web del usuario, (b) la etiqueta oficial &lt;TpoDocRef&gt;801&lt;/TpoDocRef&gt; y &lt;FolioRef&gt; del XML de Axteroid, o (c) la cola periódica de AutonomousAgents.gs.</p>
+<p>Para evitar discrepancias causadas por formatos dispares de proveedores (como el prefijo &#x27;002&#x27; de Avícola El Toco o ceros a la izquierda en Agrosuper/Carozzi), normalizePo() y extraerPoBaseDigits() eliminan prefijos &#x27;PO&#x27;, &#x27;OC&#x27;, &#x27;002&#x27; y ceros sobrantes, dejando exclusivamente los 6 dígitos base limpios (ej: &#x27;PO521257&#x27; -&gt; &#x27;521257&#x27;, &#x27;002529067&#x27; -&gt; &#x27;529067&#x27;). Al consultar un lote masivo de OCs, los números se unen con &#x27;|&#x27; (ej: &#x27;521257|527477&#x27;), permitiendo escanear en una sola pasada todas las apariciones dentro del texto multilínea de todas_pos_relacionadas.</p>
+<p><strong>Arquitectura Fail-Safe (No Bloqueante): </strong>La consulta a sap_report_3wm se ejecuta dentro de un bloque try/catch seguro. Si la orden es del día y aún no figura en la tabla 3WM de finanzas, o si la consulta falla, el sistema NO se detiene: continúa la conciliación con las recepciones físicas de purchase_orders_sku_level y toma la política de aforo de la matriz de Google Sheets.</p>
+<p><strong>Verificación de Frescura con 0 Bytes Escaneados: </strong>La WebApp incluye una verificación inteligente sobre peya-datamarts-pro.dm_fintech.__TABLES__ que consulta TIMESTAMP_MILLIS(last_modified_time) y row_count. Esta comprobación tiene costo 0 de bytes facturados y permite invalidar la memoria caché automáticamente sólo cuando la tabla se refresca en BigQuery.</p>
+<h3 class="sub-title">Resto de funciones de BigQueryAPI.gs</h3>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Función</th>
+<th>Parámetros</th>
+<th>Qué hace</th>
+</tr></thead><tbody>
+<tr>
+<td>executeBigQuerySql(sql, projectId)</td>
+<td>sql SQL estándar; projectId proyecto de facturación</td>
+<td>Ejecuta una consulta y devuelve un array de objetos. Intenta el servicio avanzado BigQuery y, si no está habilitado, la REST API.</td>
+</tr>
+<tr>
+<td>executeBigQueryRestApi(sql, billingProject)</td>
+<td>sql; billingProject</td>
+<td>Fallback por REST con token OAuth.</td>
+</tr>
+<tr>
+<td>parseBqRestResponse(content) / parseBqAdvancedResponse(response)</td>
+<td>Respuesta REST o del servicio avanzado</td>
+<td>Convierten esquema y filas de BigQuery en objetos JS.</td>
+</tr>
+<tr>
+<td>getSap3wmReportByPo(poNumber)</td>
+<td>poNumber OC o folio</td>
+<td>Consulta 3WM de una OC; redirige a la consulta masiva.</td>
+</tr>
+<tr>
+<td>getPurchaseOrderItems(poNumber)</td>
+<td>poNumber (PO521257 o 521257)</td>
+<td>Detalle de una OC y sus SKUs; redirige a getMassivePurchaseOrders para mantener la normalización de pesables.</td>
+</tr>
+<tr>
+<td>queryMultiplePurchaseOrdersSummary(poDigitsList, options)</td>
+<td>poDigitsList Array; options</td>
+<td>Resumen agregado a nivel de cabecera para enriquecer miles de facturas en una pasada.</td>
+</tr>
+<tr>
+<td>getBigQueryTablesFreshnessStatus(forceCheck)</td>
+<td>forceCheck boolean (omite la caché de 15 min)</td>
+<td>Lee metadatos de actualización (0 bytes escaneados) de las tablas principales y del origen; invalida la caché cuando BigQuery se refresca.</td>
+</tr>
+<tr>
+<td>getBigQueryConsumptionTelemetry()</td>
+<td>–</td>
+<td>Métricas de ahorro de consumo y estado de caché.</td>
+</tr>
+<tr>
+<td>purgeBigQuerySmartCache()</td>
+<td>–</td>
+<td>Purga manual de la caché para forzar lectura en vivo.</td>
+</tr>
+<tr>
+<td>_getBqScriptCache(), _getBqCacheEpoch()</td>
+<td>–</td>
+<td>Acceso seguro a CacheService y versión de invalidación.</td>
+</tr>
+<tr>
+<td>_getCachedPoItem(prefix, digits) / _setCachedPoItem(prefix, digits, data, ttlSeconds)</td>
+<td>prefix tipo de dato; digits OC; data objeto; ttlSeconds</td>
+<td>Lectura y escritura de la caché inteligente (memoria → CacheService, 95 KB por clave).</td>
+</tr>
+<tr>
+<td>_flushBqTelemetry()</td>
+<td>–</td>
+<td>Persiste los contadores de telemetría acumulados en la ejecución.</td>
+</tr>
+</tbody></table></div>
+<h1 class="chapter-title">11. Referencia de funciones: SheetsAPI.gs</h1>
+<h3 class="sub-title">crearPlanillaConciliacionOficialGoogleSheets</h3>
+<p><code>function crearPlanillaConciliacionOficialGoogleSheets(payload)</code></p>
+<p>Crea en Drive un Google Spreadsheet nativo con el formato oficial de Cuentas por Pagar / Finanzas D-Marts Chile (idéntico a la planilla modelo).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>payload</td>
+<td>Object</td>
+<td>{ proveedor, po_number, tienda, items[], detalle_facturas[] }.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> <code>{ success, spreadsheet_id, url, name, total_items, total_diferencias, monto_diferencias }</code>.</p>
+<p><strong>Pestaña 1 (nombre del proveedor):</strong> tarjeta de control financiero A1:E3 (OC, monto por diferencia de unidades, monto aforado, monto por diferencia de costo, diferencia sin identificar, total diferencias), banners en fila 4 y encabezados oficiales en la fila 5 (fondo <code>#C00000</code>): Órdenes de Compra, Tienda, SKU, EAN, Nombre, Tipo Producto, Unidades Recepcionadas, Costo Unitario OC, Impuesto Interno, Costo Total OC, Unidades Facturadas, Costo Total Facturado, Costo Unitario Facturado, Diferencia de Unidades, Diferencia de Costo, Diferencias Finales y Comentarios.</p>
+<p><strong>Fórmulas clave:</strong> <code>M = L/K</code> (costo unitario facturado), <code>N = K−G</code> (diferencia de unidades), <code>O = M−H</code> (diferencia de costo), <code>P</code> clasifica como &quot;Diferencia de Costo y Unidad&quot;, &quot;Diferencia de Unidades&quot;, &quot;Diferencia de Costo&quot; o &quot;Calce Conforme&quot;.</p>
+<p><strong>Formato condicional:</strong> rojo suave si &quot;Diferencia…&quot;, verde suave si &quot;Calce Conforme&quot;. Filas 1 a 5 inmovilizadas.</p>
+<p><strong>Pestaña 2 (`Detalle Facturas`):</strong> N.º factura, código, descripción, unidad, cantidad, precio unitario y valor neto.</p>
+<h3 class="sub-title">Resto de funciones de SheetsAPI.gs</h3>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Función</th>
+<th>Parámetros</th>
+<th>Qué hace</th>
+</tr></thead><tbody>
+<tr>
+<td>getActiveSpreadsheetId() / getActiveAforosSpreadsheetId()</td>
+<td>–</td>
+<td>ID del Sheet de casos y del Sheet de Aforos configurados (ScriptProperties o valor por defecto).</td>
+</tr>
+<tr>
+<td>openMasterCasesSheet(customId)</td>
+<td>customId opcional</td>
+<td>Abre el Sheet maestro de casos y devuelve la hoja principal.</td>
+</tr>
+<tr>
+<td>syncAndFeedSpreadsheet(customId)</td>
+<td>customId</td>
+<td>Rutina de alimentación: lee cada caso, cruza con Axteroid y BigQuery y escribe [Audit_Estado], [Audit_Monto_NC_CLP], [Audit_Diagnostico], [Audit_Fecha].</td>
+</tr>
+<tr>
+<td>appendOrUpdateCaseInSpreadsheet(caseObj)</td>
+<td>caseObj</td>
+<td>Inserta o actualiza un caso. Filtro estricto de Chile: Col C = 6202, Col D = cl.</td>
+</tr>
+<tr>
+<td>mapHeadersFlexibly(headers) / mapAforosHeadersFlexibly(headers)</td>
+<td>headers Array</td>
+<td>Mapeo tolerante de nombres de columna del Sheet de casos y del de Aforos.</td>
+</tr>
+<tr>
+<td>getCellValue(row, colIdx) / getNumericValue(row, colIdx)</td>
+<td>row; colIdx</td>
+<td>Lectura segura de celdas (texto o número).</td>
+</tr>
+<tr>
+<td>normalizarPoNumber(val) / normalizarRut(val)</td>
+<td>val</td>
+<td>Normalizan OC y RUT para comparar.</td>
+</tr>
+<tr>
+<td>getCatalogoAforosPorDefecto(customId)</td>
+<td>customId</td>
+<td>Paquete de datos del catálogo oficial por defecto en memoria.</td>
+</tr>
+<tr>
+<td>openAforosChileSheet(customId, customGid)</td>
+<td>customId; customGid</td>
+<td>Abre la hoja de Aforos Chile por GID o nombre.</td>
+</tr>
+<tr>
+<td>getAforosChileData(customId, customGid)</td>
+<td>customId; customGid</td>
+<td>Lee la tabla completa de Aforos. Si el archivo no existe o falla la conexión, carga el catálogo de 32 proveedores clave.</td>
+</tr>
+<tr>
+<td>obtenerCondicionAforoProveedor(rut)</td>
+<td>rut string</td>
+<td>Condición de aforo de un proveedor: proveedor, condición, es_lista_blanca, category_manager, tolerancia, monto_aforo. Si no existe devuelve &quot;Proveedor Estándar / AFORADO NORMAL&quot;.</td>
+</tr>
+</tbody></table></div>
+<h1 class="chapter-title">12. Referencia de funciones: Codigo.gs (controlador RPC)</h1>
+<p>Todas las funciones <code>api*</code> se invocan desde el navegador con <code>google.script.run</code> y devuelven <code>{ success, data | error }</code>.</p>
+<h2 class="section-title">12.1 Entrada y búsquedas</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Función</th>
+<th>Parámetros</th>
+<th>Qué hace</th>
+</tr></thead><tbody>
+<tr>
+<td>doGet(e)</td>
+<td>e evento HTTP</td>
+<td>Punto de entrada de la Web App; sirve Index.html.</td>
+</tr>
+<tr>
+<td>include(filename)</td>
+<td>filename</td>
+<td>Incluye parciales (CSS, JS) en las plantillas HTML.</td>
+</tr>
+<tr>
+<td>apiSearchInvoices(filters)</td>
+<td>filters (ver searchAxteroidDocs)</td>
+<td>Busca facturas en Axteroid. Si llega un proveedor como texto libre, lo resuelve en el servidor.</td>
+</tr>
+<tr>
+<td>apiSearchPoWithInvoices(poNumber, workspace)</td>
+<td>poNumber (PO517979, 517979…); workspace opcional</td>
+<td>Consulta la OC en BigQuery y rastrea todas sus facturas y NC en Axteroid. Si se ingresa un folio de 7 a 9 dígitos, lo resuelve a su OC. Devuelve totales de facturas/NC, dif_ml, aforo y sap_3wm.</td>
+</tr>
+<tr>
+<td>apiUniversalSearch(query, workspace)</td>
+<td>query texto; workspace</td>
+<td>Buscador universal del Paso 1: acepta OC, folio DTE, nombre de proveedor o RUT (con o sin puntos).</td>
+</tr>
+<tr>
+<td>resolverProveedorBackend(query)</td>
+<td>query nombre o término</td>
+<td>Resuelve proveedor contra BigQuery y la Tabla de Aforos; incluye alias rápidos de proveedores críticos.</td>
+</tr>
+<tr>
+<td>apiGetInvoiceXmlDetail(docId, workspace)</td>
+<td>docId; workspace</td>
+<td>XML y detalle parseado de una factura.</td>
+</tr>
+<tr>
+<td>apiGetInvoicePdf(docId, workspace)</td>
+<td>docId; workspace</td>
+<td>PDF oficial en base64 para previsualizar o descargar.</td>
+</tr>
+<tr>
+<td>apiGetPurchaseOrder(poNumber)</td>
+<td>poNumber</td>
+<td>Consulta la OC en BigQuery.</td>
+</tr>
+<tr>
+<td>apiCargarFacturasAxteroidEnVivo(options)</td>
+<td>options { limit, page, page_size, workspace, includeCreditNotes }</td>
+<td>Carga todas las facturas de la Sociedad 6202 (sin tope de 50) y las cruza con OC y recepciones de BigQuery; soporta sincronización multipágina.</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">12.2 Conciliación</h2>
+<h3 class="sub-title">apiRunInvoiceReconciliation</h3>
+<p><code>function apiRunInvoiceReconciliation(docId, manualPoNumber, workspace)</code></p>
+<p>RPC principal: cruce integral SKU x SKU entre una factura de Axteroid y su OC.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>docId</td>
+<td>string</td>
+<td>ID del documento en Axteroid.</td>
+</tr>
+<tr>
+<td>manualPoNumber</td>
+<td>string</td>
+<td>Opcional: fuerza una OC distinta de la que referencia la factura.</td>
+</tr>
+<tr>
+<td>workspace</td>
+<td>string</td>
+<td>Workspace.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> <code>{ success, data: { reconciliacion, factura, po_info } }</code>.</p>
+<p>Obtiene y parsea el XML. Si falla o no trae ítems, intenta el catálogo local de facturas.</p>
+<p>La OC sale de <code>manualPoNumber</code> o de la primera referencia con <code>is_po</code>.</p>
+<p><strong>Nunca sintetiza la factura a partir de la OC</strong>: cruzar la OC contra sí misma daría un &quot;calce conforme&quot; falso. Si no hay ítems, lanza error.</p>
+<h3 class="sub-title">apiConsolidateAndReconcilePo</h3>
+<p><code>function apiConsolidateAndReconcilePo(poNumber, workspace)</code></p>
+<p>Cruce consolidado de todas las facturas y NC de una misma OC (caso Carozzi PO517979, múltiples facturas).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr></thead><tbody>
+<tr>
+<td>poNumber</td>
+<td>string</td>
+<td>OC.</td>
+</tr>
+<tr>
+<td>workspace</td>
+<td>string</td>
+<td>Workspace.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Retorna:</strong> <code>{ success, data: { reconciliacion, factura (consolidada), po_info, invoices_count, invoices } }</code>.</p>
+<p>Excluye del cruce las facturas anuladas (<code>anulada</code>) y las NC sin efecto en montos (<code>efecto_nc != &quot;DESCUENTA&quot;</code>).</p>
+<p>Si un documento no trae ítems, descarga su XML. Las NC multiplican cantidades y montos por <strong>−1</strong>.</p>
+<p>Una NC sin ítems (descuento global) genera una línea sintética <code>NC-&lt;folio&gt;</code> por su neto (ver riesgo n.º 3).</p>
+<p>Si algún documento queda sin detalle, <strong>detiene el cruce</strong> con un error en lugar de dar un resultado incompleto.</p>
+<p>Consolida las líneas por código para que cada SKU tenga una sola fila (cantidad y monto sumados; precio = monto/cantidad).</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Función</th>
+<th>Parámetros</th>
+<th>Qué hace</th>
+</tr></thead><tbody>
+<tr>
+<td>apiReconcileUploadedData(customPayload)</td>
+<td>{ factura, orden_compra, recepciones }</td>
+<td>Conciliación 1 a 1 de datos cargados manualmente.</td>
+</tr>
+<tr>
+<td>apiAgentReconcileSpecificPo(poInput)</td>
+<td>poInput (526150 o PO526150)</td>
+<td>Concilia una OC con los agentes autónomos.</td>
+</tr>
+<tr>
+<td>apiGetSap3wmReport(poNumber)</td>
+<td>poNumber</td>
+<td>Reporte oficial SAP 3WM de la OC.</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">12.3 Exportes y planillas</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Función</th>
+<th>Parámetros</th>
+<th>Qué hace</th>
+</tr></thead><tbody>
+<tr>
+<td>apiCrearPlanillaConciliacionOficialGoogleSheets(payload)</td>
+<td>payload { proveedor, po_number, tienda, items, detalle_facturas } (objeto o string JSON)</td>
+<td>Genera la planilla oficial de Finanzas. Si el JSON no se puede parsear, usa objeto vacío.</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">12.4 Configuración, Sheets y sincronización</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Función</th>
+<th>Parámetros</th>
+<th>Qué hace</th>
+</tr></thead><tbody>
+<tr>
+<td>apiGetSystemSettings()</td>
+<td>–</td>
+<td>Configuración activa: token enmascarado, email de alerta, umbral, IDs de Sheets, estado del trigger diario y última sincronización.</td>
+</tr>
+<tr>
+<td>apiSaveSystemSettings(settings)</td>
+<td>{ token, alert_email, threshold_clp, spreadsheet_id, aforos_spreadsheet_id, auto_sync_enabled }</td>
+<td>Guarda en ScriptProperties sin tocar código. El token enmascarado (con ...) no se sobrescribe.</td>
+</tr>
+<tr>
+<td>apiPushCaseToSpreadsheet(caseObj)</td>
+<td>caseObj</td>
+<td>Registra o actualiza un caso en el Sheet de la Tribu (Chile 6202 / CL).</td>
+</tr>
+<tr>
+<td>gestionarTriggerDiario(activar)</td>
+<td>activar boolean</td>
+<td>Activa o desactiva el trigger diario de las 07:00 (hora de Chile) de ejecutarSincronizacionAutomatica.</td>
+</tr>
+<tr>
+<td>apiRunManualSyncNow()</td>
+<td>–</td>
+<td>Sincronización manual inmediata.</td>
+</tr>
+<tr>
+<td>ejecutarSincronizacionAutomatica()</td>
+<td>–</td>
+<td>Rutina de fondo diaria: revisa los últimos 15 días de facturas de proveedores en lista blanca monitoreados (Nestlé, Carozzi, Andina, Softys), cruza con BigQuery, actualiza el snapshot y, si el descalce supera el umbral, envía email.</td>
+</tr>
+<tr>
+<td>enviarEmailAlertaProactiva(recipient, totalDescalce, proveedores, desde, hasta)</td>
+<td>recipient email; totalDescalce CLP; proveedores Array; desde, hasta fechas</td>
+<td>Envía el resumen ejecutivo de descalces.</td>
+</tr>
+<tr>
+<td>apiGetDataRefreshAndConsumptionStatus(forceCheck)</td>
+<td>forceCheck</td>
+<td>Estado de refresco de las tablas de BigQuery y métricas de ahorro.</td>
+</tr>
+<tr>
+<td>apiPurgeBigQuerySmartCache()</td>
+<td>–</td>
+<td>Purga la caché de BigQuery.</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">12.5 Agentes autónomos</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Función</th>
+<th>Parámetros</th>
+<th>Qué hace</th>
+</tr></thead><tbody>
+<tr>
+<td>apiRunAutonomousAgentsCycle()</td>
+<td>–</td>
+<td>Ejecuta un ciclo completo de los agentes.</td>
+</tr>
+<tr>
+<td>apiGetAutonomousAgentsStatus()</td>
+<td>–</td>
+<td>Estado de colas y contadores.</td>
+</tr>
+<tr>
+<td>apiInstallAutonomousTriggers() / apiUninstallAutonomousTriggers()</td>
+<td>–</td>
+<td>Instala o elimina el disparador horario.</td>
+</tr>
+<tr>
+<td>limpiarPropiedadesJevHuerfanas()</td>
+<td>–</td>
+<td>Un solo uso: borra las propiedades que dejó el módulo JEV eliminado (AGENTS_PENDING_JEV_QUEUE, AGENTS_GENERATED_JEVS, JEV_API_KEY, SAP_COMPANY_CODE, SAP_COST_CENTER) en Script y User Properties. Se ejecuta una vez desde el editor y luego se borra la función.</td>
+</tr>
+</tbody></table></div>
+<h1 class="chapter-title">13. Agentes autónomos (AutonomousAgents.gs)</h1>
+<p>Dos agentes en cadena (ingesta y conciliación), coordinados por AgentOrchestrator. El estado (cola, historial de procesados y resumen del último ciclo) se guarda en ScriptProperties mediante AgentStore.<code></code></p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Agente</th>
+<th>Misión</th>
+<th>Entrada → Salida</th>
+</tr></thead><tbody>
+<tr>
+<td>1. DteIngestionAgent</td>
+<td>Ingesta de DTE nuevos desde Axteroid, extracción de XML y detección de OC.</td>
+<td>Axteroid → cola de conciliación</td>
+</tr>
+<tr>
+<td>2. ReconciliationAgent</td>
+<td>Cruce con BigQuery usando CruceEngine y tolerancias.</td>
+<td>cola de conciliación → resumen del ciclo (AGENTS_LAST_RUN)</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">13.1 `AGENTS_CONFIG`</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Sección</th>
+<th>Parámetro</th>
+<th>Valor y significado</th>
+</tr></thead><tbody>
+<tr>
+<td>INGESTION</td>
+<td>BATCH_SIZE</td>
+<td>500 documentos por ciclo.</td>
+</tr>
+<tr>
+<td></td>
+<td>WORKSPACE</td>
+<td>Workspace de la Sociedad 6202.</td>
+</tr>
+<tr>
+<td>RECONCILIATION</td>
+<td>AMOUNT_TOLERANCE_CLP</td>
+<td>$1: tolerancia de redondeo. MAX_RETRIES (6): ciclos horarios que se reintenta una factura cuya OC aún no tiene recepción, que falló o cuyo XML no está disponible.</td>
+</tr>
+<tr>
+<td>STATE_KEYS</td>
+<td>–</td>
+<td>Claves de ScriptProperties: PROCESSED_INVOICES (historial), PENDING_RECONCILIATION (cola) y LAST_RUN (resumen del último ciclo).</td>
+</tr>
+<tr>
+<td>STORAGE</td>
+<td>CHUNK_CHARS, MAX_PROCESSED_ENTRIES, MAX_QUEUE_CHARS, MAX_LAST_RUN_CHARS, LAST_RUN_TOP_N</td>
+<td>Límites de almacenamiento (un valor de ScriptProperties admite ~9 KB): trozos de 8.000 caracteres, 1.000 entradas de historial, cola de hasta 250.000 caracteres y resumen del último ciclo de hasta 8.000 caracteres con las 25 facturas de mayor monto.</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">13.2 Funciones por agente</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Función</th>
+<th>Parámetros</th>
+<th>Qué hace</th>
+</tr></thead><tbody>
+<tr>
+<td>DteIngestionAgent.run(options)</td>
+<td>{ limit, workspace, forceAll }</td>
+<td>Trae documentos recientes, salta los ya procesados (salvo forceAll), enriquece cada uno y lo encola si tiene OC. El historial se identifica por tipo, RUT del emisor y folio (también reconoce la clave anterior, sin RUT). Marca QUEUED_FOR_MATCHING solo cuando el DTE quedó persistido en la cola (si no cabe o falla el guardado, queda sin marcar y se reintenta en el siguiente ciclo) y NO_PO_REFERENCE si no tiene OC. Devuelve un resumen con duración y conteos, incluido queue_overflow.</td>
+</tr>
+<tr>
+<td>DteIngestionAgent.ingestSingleDoc(doc, workspace)</td>
+<td>doc resumen de Axteroid; workspace</td>
+<td>Descarga y parsea el XML; la OC sale de order_reference o de la referencia is_po/801. Devuelve { docId, serial, type, supplier_tax_id, supplier_name, amount_net, amount_total, date, poNumber, hasPo, parsedItems, rawXmlAvailable }.</td>
+</tr>
+<tr>
+<td>_getProcessedMap() / _saveProcessedMap(map)</td>
+<td>map</td>
+<td>Historial de documentos procesados en formato compacto (&#x27;Q|PO…&#x27; o &#x27;N&#x27;), con un tope de 1.000 entradas. Lee también el formato anterior.</td>
+</tr>
+<tr>
+<td>_appendPendingQueue(items)</td>
+<td>items</td>
+<td>Agrega a la cola evitando duplicados por RUT del emisor + folio (_queueKey) y respetando MAX_QUEUE_CHARS. Devuelve el conjunto de claves que quedaron persistidas; los demás no se marcan como procesados.</td>
+</tr>
+<tr>
+<td>ReconciliationAgent.run(options)</td>
+<td>{ maxBatchSize }</td>
+<td>Toma un lote de la cola, precarga todas sus OC en una sola consulta masiva, concilia cada factura y devuelve un resumen con conteos (incluidos incomplete y retrying) y el resultado de cada una. Las facturas con PO_NOT_FOUND, NO_INVOICE_LINES o ERROR vuelven a la cola con un contador de intentos (_intentos) hasta MAX_RETRIES; solo entonces se informan como definitivas. El orquestador guarda un extracto en AGENTS_LAST_RUN.</td>
+</tr>
+<tr>
+<td>ReconciliationAgent.reconcileInvoice(pendingDoc, preloadedPoData)</td>
+<td>pendingDoc DTE encolado; preloadedPoData opcional</td>
+<td>Obtiene la OC, pasa al cruce el IVA y el ILA reales del DTE, ejecuta CruceEngine y asigna un estado: NO_PO_NUMBER, PO_NOT_FOUND, NO_INVOICE_LINES (el XML no trae líneas, incluso tras releerlo: no se concilia), MATCHED_PERFECT (monto a reclamar ≤ $1), DISCREPANCY_MIXED, DISCREPANCY_SHORTAGE, DISCREPANCY_PRICE, DISCREPANCY_UNORDERED, DISCREPANCY_GENERAL o ERROR. Ya no proyecta líneas desde la OC cuando falta el detalle.</td>
+</tr>
+<tr>
+<td>_getPendingQueue() / _savePendingQueue(queue)</td>
+<td>queue</td>
+<td>Cola de conciliación (AgentStore).</td>
+</tr>
+<tr>
+<td>AgentStore.writeJson(prefix, obj) / readJson(prefix, fallback)</td>
+<td>prefix string; obj; fallback</td>
+<td>Persistencia JSON troceada en ScriptProperties: reparte el JSON en trozos de 8.000 caracteres (prefijo_0, prefijo_1… y prefijo_N con la cantidad) y los reensambla al leer. writeJson lanza error si no pudo guardar; readJson lee también el formato anterior de un solo valor.</td>
+</tr>
+<tr>
+<td>AgentOrchestrator.runFullCycle()</td>
+<td>–</td>
+<td>Ejecuta ingesta (500) → conciliación (lote de 250) y guarda el resumen del ciclo con _saveLastRun.</td>
+</tr>
+<tr>
+<td>AgentOrchestrator.installTriggers() / uninstallTriggers()</td>
+<td>–</td>
+<td>Crean (cada 1 hora) o eliminan el trigger de triggerEjecutarAgentesAutonomos.</td>
+</tr>
+<tr>
+<td>AgentOrchestrator.getStatus()</td>
+<td>–</td>
+<td>Cantidades en cola e historial, resumen del último ciclo (lastRun) y si el trigger está activo.</td>
+</tr>
+<tr>
+<td>AgentOrchestrator._saveLastRun(total) / _getLastRun()</td>
+<td>total { timestamp, ingestion, reconciliation }</td>
+<td>Guarda y lee AGENTS_LAST_RUN: conteos de ingesta y conciliación (con incomplete y retrying) y las 25 facturas con diferencia de mayor monto; lo que sigue en reintento no se lista como diferencia. Se recorta la lista para que quepa en una propiedad. Lo muestra el panel de agentes en &quot;Último ciclo automático&quot;.</td>
+</tr>
+<tr>
+<td>AgentOrchestrator.reconcileSpecificPo(poInput)</td>
+<td>poInput</td>
+<td>Concilia una OC a demanda reutilizando apiConsolidateAndReconcilePo.</td>
+</tr>
+<tr>
+<td>triggerEjecutarAgentesAutonomos()</td>
+<td>–</td>
+<td>Función global que invoca el trigger de Apps Script.</td>
+</tr>
+</tbody></table></div>
+<h1 class="chapter-title">14. Presentaciones (GenerarSlides.gs)</h1>
+<h2 class="section-title">14.1 Generación de presentaciones</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Función</th>
+<th>Parámetros</th>
+<th>Qué hace</th>
+</tr></thead><tbody>
+<tr>
+<td>generarPresentacionSlides()</td>
+<td>–</td>
+<td>Crea una presentación de Google Slides con el resumen del proyecto.</td>
+</tr>
+<tr>
+<td>configurarFondoSlide(slide, colorHex)</td>
+<td>slide; colorHex</td>
+<td>Color de fondo.</td>
+</tr>
+<tr>
+<td>agregarCabeceraSlide(slide, tagText, titleText, subtitleText, tagColorHex, TEMA)</td>
+<td>textos, color y tema</td>
+<td>Cabecera con etiqueta, título y subtítulo.</td>
+</tr>
+<tr>
+<td>agregarTarjeta(slide, x, y, w, h, titulo, badgeText, itemsText, badgeBgHex, badgeTextHex, TEMA)</td>
+<td>posición, tamaño y textos</td>
+<td>Tarjeta con insignia y lista.</td>
+</tr>
+<tr>
+<td>agregarBannerInferior(slide, x, y, w, h, texto, bgHex, textHex)</td>
+<td>posición y colores</td>
+<td>Banner inferior.</td>
+</tr>
+</tbody></table></div>
+<p><em>Nota: las funciones de diapositivas se describen por su nombre y firma; no se auditó su cuerpo línea a línea.</em></p>
+<h1 class="chapter-title">15. Cliente web (Index.html y JavaScript.html)</h1>
+<p><code>Index.html (704 líneas)</code> define el asistente (paneles <code>panePaso1</code>, <code>panePaso2</code>, <code>panePaso3</code>) y los modales (ModalDetalleCalculo<code></code><code></code>, <code>ModalPlanillaProveedor</code>, <code>ModalSettings</code>, <code>ModalAgentsDashboard</code>). <code>Estilos.html</code> contiene los tokens de diseño (modo oscuro responsive). <code>JavaScript.html (6.166 líneas)</code> contiene el controlador, la máquina de estados y los manejadores de eventos.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Las descripciones de esta sección salen del nombre de cada función y de su contexto de uso; el archivo no se auditó línea a línea. Para detalle exacto, ver el código fuente.</th>
+</tr></thead><tbody>
+</tbody></table></div>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Función</th>
+<th>Parámetros</th>
+<th>Qué hace</th>
+</tr></thead><tbody>
+<tr>
+<td>initThemeSystem(), initDynamicDates(), normalizarTextoBusqueda(s)</td>
+<td>–</td>
+<td>Inicialización de tema claro/oscuro, fechas por defecto y normalización de texto del buscador.</td>
+</tr>
+<tr>
+<td>initSettingsModal(), loadSystemSettings(), saveSystemSettings(), runManualSync()</td>
+<td>–</td>
+<td>Modal de configuración: carga y guarda opciones (apiGetSystemSettings, apiSaveSystemSettings) y dispara la sincronización manual.</td>
+</tr>
+<tr>
+<td>initWizardFlow(), irAPasoWizard(paso)</td>
+<td>paso número</td>
+<td>Arma el asistente y navega entre pasos.</td>
+</tr>
+<tr>
+<td>cargarPaginaSincronizacion(...), mergeFacturasCatalogoYSincronizadas(nuevasFacturas, reemplazarBase), marcarUltimaSyncAxteroid(ok)</td>
+<td>lista de facturas; flag</td>
+<td>Carga paginada en vivo desde Axteroid y fusión con el catálogo local.</td>
+</tr>
+<tr>
+<td>seleccionarFacturaPorIndice(idx), seleccionarFacturaParaCruce(fac), cargarPoYCompletar(fac), completarSeleccionFactura(fac), asociarNuevaOcManual(nuevaOc)</td>
+<td>índice, factura u OC</td>
+<td>Selección de la factura, carga de su OC y asociación manual de otra OC.</td>
+</tr>
+<tr>
+<td>ejecutarCruceWizard(), ejecutarCrucePoConsolidado(data), verificarPoItemsYFinalizar(), aplicarResultadoReconciliacionDirecta(recon), finalizarEjecucionCruce()</td>
+<td>data, recon</td>
+<td>Ejecutan el cruce individual o consolidado llamando al servidor y pintan el resultado.</td>
+</tr>
+<tr>
+<td>calcularCruceViaServidor(inv, po, alExito, alError)</td>
+<td>inv factura con ítems; po OC; alExito(res); alError(err)</td>
+<td>Pide el cruce al servidor con apiReconcileUploadedData y entrega el resultado ya traducido. No hay respaldo con el motor del navegador: si falla, avisa. Marca la OC como encontrada si trae líneas.</td>
+</tr>
+<tr>
+<td>construirResultadoCruceDesdeServidor(recon, inv, po)</td>
+<td>recon { resumen, lineas } del servidor; inv; po</td>
+<td>Convierte el resultado del servidor en el objeto plano de la interfaz. Recalcula los totales de la factura desde sus líneas (Dif ML de esa factura, no el de toda la OC), con la misma regla de recepción vacía y de redondeo (±$20) de antes.</td>
+</tr>
+<tr>
+<td>estadoServidorAInterfaz(estado)</td>
+<td>estado string</td>
+<td>Traduce estados del servidor a los que usa la pantalla: SKU_NO_EN_OC/OC_NO_ENCONTRADA → NO_EN_OC, SOBREPRECIO → DESCALCE_PRECIO, CALCE_100_OK → CALCE_OK, CALCE_UOM_OK → UOM_EMPAQUE.</td>
+</tr>
+<tr>
+<td>calcularCruce1a1EnCliente(inv, po) (obsoleta)</td>
+<td>inv factura; po OC</td>
+<td>Copia antigua del motor. Ya no se usa en la interfaz; solo la ejecutan las pruebas de tests/ para comparar. Pendiente eliminarla.</td>
+</tr>
+<tr>
+<td>esProductoPesable, obtenerToleranciaPesable, esRatioDeCaja, inferirFactorEmpaque, precioEfectivoFactura, buscarPorMontoEnPo</td>
+<td>igual que el servidor</td>
+<td>Copias de las funciones de CruceEngine.gs que solo usa el motor obsoleto del cliente.</td>
+</tr>
+<tr>
+<td>normalizarLineasAuditoria(rawLineas), filtrarLineasConciliacion(tipoFiltro), consolidarLineasPorSku(lines), cambiarOpcionDescalceAnalista(modo), documentoSinEfecto(inv, isNc), safeNum(val)</td>
+<td>–</td>
+<td>Normalización, filtrado y consolidación de líneas; modo de descalce del analista; utilidades.</td>
+</tr>
+<tr>
+<td>mostrarBannerVinculoPo(data), ocultarBannerVinculoPo(), mostrarTarjetaPoBigQuerySinFacturas(poRes), actualizarUiTelemetriaBigQuery(telemetry, tables)</td>
+<td>–</td>
+<td>Banners e indicadores de vínculo OC–factura y de consumo/frescura de BigQuery.</td>
+</tr>
+<tr>
+<td>abrirModalCalculoLinea(lineaIdx), cerrarModalCalculoLinea(), copiarFormulaLineaModal()</td>
+<td>lineaIdx</td>
+<td>Modal que explica el cálculo de una línea.</td>
+</tr>
+<tr>
+<td>abrirModalPlanillaProveedor(dataDirecta), cerrarModalPlanillaProveedor(), actualizarBannerPlanillaProveedor(res), copiarUrlPlanillaProveedor(), copiarCorreoPlanillaProveedor(), exportarPlanillaFinanzasGoogleSheets()</td>
+<td>dataDirecta, res</td>
+<td>Planilla oficial para el proveedor: generación, enlace y correo listo para enviar.</td>
+</tr>
+<tr>
+<td>generarYDescargarExcelClientSide(options), exportarSoloDescalcesExcelActual(poParam), exportarActaConciliacionCsv(), copiarResumenPortapapeles(), enviarCasoAGoogleSheets(), descargarPdf(docId), descargarTextoComoArchivo(filename, text, mimeType), showToast(msg, type)</td>
+<td>options, poParam, docId, filename, text, mimeType, msg, type</td>
+<td>Exportes (Excel, CSV, acta), portapapeles, envío al Sheet, descarga de PDF y avisos tipo toast.</td>
+</tr>
+<tr>
+<td>initAgentsDashboardModal(), loadAgentsStatus(), renderUltimoCicloAgentes(lr), ejecutarConciliacionAgenteBajoDemanda(poInput), generarPlanillaDesdeAgente()</td>
+<td>lr, poInput</td>
+<td>Panel de agentes autónomos: estado, colas, resultado del último ciclo automático (tabla de facturas con diferencia) y conciliación a demanda.</td>
+</tr>
+</tbody></table></div>
+<h1 class="chapter-title">16. Pruebas, scripts y operación</h1>
+<h2 class="section-title">16.1 Scripts npm (`package.json`)</h2>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Script</th>
+<th>Qué ejecuta</th>
+</tr></thead><tbody>
+<tr>
+<td>npm run push</td>
+<td>clasp push: sube los archivos a Apps Script.</td>
+</tr>
+<tr>
+<td>npm run deploy</td>
+<td>clasp deploy con descripción de versión.</td>
+</tr>
+<tr>
+<td>npm run status / open</td>
+<td>Estado de clasp / abre el proyecto en el editor.</td>
+</tr>
+<tr>
+<td>npm test</td>
+<td>Ejecuta test:nc, test:buscador, test:dif_ml y test:botones.</td>
+</tr>
+<tr>
+<td>npm run test:nc</td>
+<td>Pruebas Node de reglas: detección de NC, paso 3, origen del descuento, consistencia entre pasos, emparejamiento por monto, pasos fusionados, casos de proveedores, PO530316 y test_cruce_cliente_via_servidor.js (compara lo que mostraba el motor antiguo del navegador con lo que muestra ahora: 16 casos).</td>
+</tr>
+<tr>
+<td>npm run test:cruce_servidor</td>
+<td>Puppeteer: flujo actual completo. Elige una factura, verifica que se llame a apiReconcileUploadedData, que la pantalla muestre las líneas y que no haya errores de JavaScript. El servidor de prueba usa el CruceEngine.gs real.</td>
+</tr>
+<tr>
+<td>npm run test:buscador</td>
+<td>Puppeteer: buscador universal.</td>
+</tr>
+<tr>
+<td>npm run test:dif_ml</td>
+<td>Puppeteer: suite completa de Dif ML.</td>
+</tr>
+<tr>
+<td>npm run test:botones</td>
+<td>Puppeteer: todos los botones de la interfaz.</td>
+</tr>
+<tr>
+<td>test:legacy_paso1, test:legacy_po_index</td>
+<td>Suites heredadas.</td>
+</tr>
+</tbody></table></div>
+<p>Dependencias de desarrollo: <code>@google/clasp</code> y <code>puppeteer-core</code>.</p>
+<h2 class="section-title">16.2 Validación y despliegue</h2>
+<p>Verificar sintaxis de los <code>.gs</code> (el runbook sugiere un <code>node -e</code> que lee cada archivo; el script <code>validate_and_deploy.js</code> automatiza la verificación y el despliegue).</p>
+<p><code>npm run push</code> para subir y <code>npm run deploy</code> para crear una versión de producción.</p>
+<p>Probar con las pruebas anteriores antes de desplegar. Las suites de Puppeteer usan datos simulados (<code>tests/puppeteer/mock_data.js</code>).</p>
+<p>node tests/test_agents_store.js: pruebas de AgentStore y de la cola de los agentes con un PropertiesService simulado que respeta el límite de ~9 KB por valor (10 casos: ida y vuelta, migración del formato anterior, tope de la cola, folios que no caben, mapa de procesados y resumen del último ciclo).</p>
+<h2 class="section-title">16.3 Scripts auxiliares (`scripts/`)</h2>
+<p><code>indexar_pos_con_facturas.js</code>, <code>merge_and_build_master_index.js</code>, <code>reindex_all_pos_with_bq.py</code>: construyen el índice maestro de OC con sus facturas.</p>
+<p><code>apply_carozzi_format_patch.py</code>, <code>patch_javascript_dif_ml.py</code>: parches puntuales de formato y de Dif ML.</p>
+<h1 class="chapter-title">17. Hallazgos de revisión y riesgos conocidos</h1>
+<p>Esta sección resume los riesgos identificados en una auditoría del código y su verificación contra el código fuente actual. Se verificó <strong>leyendo</strong> el código; no se ejecutó con datos reales.</p>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>N.º</th>
+<th>Hallazgo</th>
+<th>Ubicación</th>
+<th>Estado</th>
+<th>Acción recomendada</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>El motor del cliente es una copia simplificada del servidor: CODE_MAPPINGS solo trae 27 códigos Carozzi/Embonor (sin Nestlé ni Andina) y el match por texto usa includes, no Jaccard; tampoco hay match por sufijo de barcode.</td>
+<td>JavaScript.html:430-512 (antes usado en 1707 y 5121)</td>
+<td>Corregido el 17-nov-2026</td>
+<td>Aplicado: la interfaz ya no calcula; pide el cruce al servidor (calcularCruceViaServidor → apiReconcileUploadedData → CruceEngine.gs) y traduce los estados. La copia antigua queda marcada como obsoleta y solo la usan las pruebas; falta migrarlas y borrarla.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>El filtro SQL aplica normalizePoSql a la columna completa y compara con IN (...). Si todas_pos_relacionadas trae varias OC (PO521257, PO524332), la fila puede no coincidir.</td>
+<td>BigQueryAPI.gs:~502</td>
+<td>Corregido el 17-nov-2026: ahora usa REGEXP_CONTAINS</td>
+<td>Aplicado. Patrón: (^|\D)(?:002)?0*(521257|524332)(\D|$); tolera ceros y prefijo 002 y no coincide con números más largos. Falta probarlo en BigQuery con una OC real.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Una NC sin ítems genera la línea sintética NC-&lt;folio&gt;; al no existir en la OC aparece como SKU_NO_EN_OC crítico. Como las NC multiplican por −1, el monto queda negativo (reduce totales), pero la etiqueta es incorrecta.</td>
+<td>Codigo.gs:~600-660</td>
+<td>Confirmado</td>
+<td>Tratar la NC global como descuento de cabecera, no como SKU. Prioridad media.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>difMl de los agentes no suma el impuesto interno, a diferencia de la cuadratura oficial.</td>
+<td>AutonomousAgents.gs (reconcileSpecificPo)</td>
+<td>Corregido el 17-nov-2026</td>
+<td>Aplicado: usa resumen.dif_ml del motor (con respaldo neto + ILA − recepcionado).</td>
+</tr>
+<tr>
+<td>5</td>
+<td>quantity_ordered recibe la cantidad recepcionada. Matiz: inferirFactorEmpaque ya usa ordered_qty_real cuando existe, pero analizarDiscrepanciaItem calcula ratioOrdered con quantity_ordered.</td>
+<td>BigQueryAPI.gs:~745; CruceEngine.gs:541</td>
+<td>Confirmado (mitigado en parte)</td>
+<td>Asignar quantity_ordered: qOrdReal. Prioridad baja.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Si falla la consulta de aforos, CruceEngine continúa sin ese dato. Matiz: getAforosChileData y obtenerCondicionAforoProveedor caen al catálogo en memoria de 32 proveedores, de modo que la degradación es parcial y depende de que ese catálogo esté al día.</td>
+<td>CruceEngine.gs:25-35; SheetsAPI.gs</td>
+<td>Parcialmente confirmado</td>
+<td>Registrar el error visiblemente y mostrar una alerta en pantalla cuando se usa el catálogo de respaldo.</td>
+</tr>
+</tbody></table></div>
+<h2 class="section-title">17.1 Hallazgos adicionales de esta documentación</h2>
+<p><strong>A. Credencial incrustada en el código.</strong> <code>AXTEROID_CONFIG.MASTER_TOKEN</code> contiene un token JWT en texto plano en <code>AxteroidAPI.gs</code>, y también hay IDs de Google Sheets incrustados. Recomendación: moverlos a ScriptProperties, rotar el token y no versionarlo.</p>
+<p><strong>B. [Mayormente corregido el 17-nov-2026] Dos fuentes de verdad para el motor.</strong> La interfaz ya usa solo el motor del servidor. Queda código muerto en <code>JavaScript.html</code> (<code>calcularCruce1a1EnCliente</code> y sus helpers de pesables, empaque y precio efectivo, unas 450 líneas) porque <code>tests/test_casos_proveedores.js</code> y <code>tests/test_emparejamiento_monto.js</code> todavía lo ejecutan. Pendiente: llevar esas pruebas al motor del servidor y eliminar la copia.</p>
+<p><strong>C. Suites de interfaz antiguas.</strong> <code>npm run test:dif_ml</code> falla 8 de 12 casos con y sin los cambios de esta fecha: está escrita para el flujo de tres pasos y no llega al cruce. Otras (<code>test_po519527_reconciliation</code>, <code>test_paso3_generacion_planilla</code>) reportan &quot;0 líneas&quot; y aun así concluyen &quot;exitosa&quot;, o fallan por selectores obsoletos. Se agregó <code>test_cruce_via_servidor_e2e.js</code>, que sí recorre el flujo actual.</p>
+<p><strong>D. Documentación interna desactualizada.</strong> El runbook del proyecto menciona <code>AuditoriaData.gs</code>, que ya no está en <code>apps-script-webapp/</code>, y describe tres pasos del asistente aunque hoy los pasos 2 y 3 están fusionados.</p>
+<p><strong>E. [Corregido el 18-nov-2026] Pérdida silenciosa de facturas en los agentes por el límite de ScriptProperties.</strong> Un valor de ScriptProperties admite unos 9 KB y la cola guardaba las líneas completas del XML de cada DTE, además de marcar el DTE como procesado antes de confirmar que la cola se había guardado: si el guardado fallaba, la factura quedaba marcada y nunca se conciliaba. Corrección: AgentStore reparte el JSON en trozos de 8.000 caracteres, el historial se guarda en formato compacto y un DTE solo se marca como procesado cuando quedó persistido en la cola (si no cabe, se reintenta y el resumen informa queue_overflow). Cubierto por tests/test_agents_store.js.</p>
+<p><strong>F. [Corregido el 18-nov-2026] El ciclo automático de los agentes no dejaba ningún resultado.</strong> Al eliminar el Agente 3, lo que devolvía ReconciliationAgent.run solo se retornaba y el trigger horario lo descartaba. Corrección: AgentOrchestrator guarda en AGENTS_LAST_RUN un resumen compacto (conteos y las 25 facturas con diferencia de mayor monto) y el panel de agentes lo muestra en &quot;Último ciclo automático&quot;.</p>
+<p><strong>G. [Corregido el 19-nov-2026] Facturas descartadas sin reintento.</strong> ReconciliationAgent.run sacaba el lote de la cola y solo guardaba el remanente, por lo que los casos ERROR y PO_NOT_FOUND se perdían aunque la bodega aún no hubiera registrado la recepción. Corrección: esas facturas vuelven a la cola con un contador de intentos y se reintentan hasta 6 ciclos (RECONCILIATION.MAX_RETRIES); agotados, se informan como &quot;OC sin recepción&quot; o &quot;Error&quot;.</p>
+<p><strong>H. [Corregido el 19-nov-2026] Folios repetidos entre proveedores.</strong> La clave del historial y la deduplicación de la cola no incluían el RUT del emisor, por lo que dos proveedores con el mismo folio se pisaban. Corrección: ambas usan tipo, RUT y folio, y el historial sigue reconociendo la clave anterior. Limitación: una factura nueva con el mismo folio que una antigua ya procesada con la clave anterior (sin RUT) seguirá omitida.</p>
+<p><strong>I. [Corregido el 19-nov-2026] Líneas inventadas cuando falta el XML.</strong> Si fetchAxteroidXml fallaba, reconcileInvoice proyectaba las líneas de la factura desde la propia OC, por lo que no detectaba sobreprecios y podía informar un calce o faltantes que no eran reales. Corrección: se vuelve a leer el XML; si sigue sin líneas, la factura se marca NO_INVOICE_LINES (&quot;Sin detalle del XML&quot;), no se concilia y se reintenta.</p>
+<h2 class="section-title">17.2 Cambios de limpieza de código (noviembre de 2026)</h2>
+<p><strong>Módulo JEV eliminado (18-nov-2026). </strong>Contabilidad confirmó que no se devuelve información a SAP (los datos provienen de SAP). Se eliminaron JournalEntryVoucher.gs, JevTypeSafeAPI.gs (triage con TypeSafe AI) y ModalJev.html, la configuración TypeSafe/SAP del modal de ajustes, el Agente 3 (SapJevAgent con sus colas y archivo) y los endpoints apiEjecutarJevTypeSafeAudit, apiGuardarConfigJev, apiObtenerConfigJev, apiRunSapJevCycle, apiGetArchivedJevs y apiDownloadJevCsvForFolio. Con ellos desaparecen los hallazgos de JEV descuadrado con ILA y de configuración duplicada entre JEV_CONFIG y AGENTS_CONFIG. El objetivo del producto sigue siendo conciliar factura contra OC y generar la Nota de Crédito y el exportable Excel.</p>
+<p><strong>Funciones y exportables sobrantes eliminados. </strong>Dashboard TOP de diferencias (queryTopDiscrepanciesDashboard y su endpoint), exportables sin uso (apiExportReconciliationCsv, apiExportMasterHomologationCsv, apiExportarJevCsv, apiExportarDescalcesPoExcel, exportarDescalcesPoExcel, apiGenerarSpreadsheetFinanzas), getCasesFromSpreadsheet, generarSlideOnePager y el botón btnJevAiAuditPaso3.</p>
+<p><strong>Endpoints de homologación sin llamadores eliminados. </strong>apiSearchProductHomologation y apiGetMasterHomologation, junto con searchProductHomologation y getMasterHomologation de BigQueryAPI.gs, las constantes BQ_CONFIG.DATASET_HOMOLOGATION y DATASET_CATALOG y el CSS del buscador de homologación. apiSearchInvoices y apiSearchPoWithInvoices se conservan: las usan otras funciones del servidor.</p>
+<p><strong>Agentes 1 y 2 sin cambios de alcance. </strong>Se mantienen DteIngestionAgent y ReconciliationAgent con su trigger horario. Se quitaron de AGENTS_CONFIG las claves sin uso ALLOWED_TYPES, QTY_TOLERANCE_PCT y LAST_SYNC_TIMESTAMP (la ingesta no filtra por tipo de DTE).</p>
+<p><strong>Pendiente de ejecutar en Apps Script. </strong>Tras el clasp push, ejecutar una vez limpiarPropiedadesJevHuerfanas() (y borrarla) y revocar la API Key de TypeSafe en la consola del proveedor.</p>
+<h1 class="chapter-title">18. Glosario</h1>
+<div class="table-wrapper"><table class="print-table">
+<thead><tr>
+<th>Término</th>
+<th>Significado</th>
+</tr></thead><tbody>
+<tr>
+<td>3WM (3-Way Matching)</td>
+<td>Conciliación de tres documentos: factura, orden de compra y recepción física.</td>
+</tr>
+<tr>
+<td>DTE</td>
+<td>Documento Tributario Electrónico del SII (33 factura, 34 factura exenta, 56 nota de débito, 61 nota de crédito, 52 guía de despacho).</td>
+</tr>
+<tr>
+<td>OC / PO</td>
+<td>Orden de Compra (Purchase Order).</td>
+</tr>
+<tr>
+<td>GR/IR, EM/RF</td>
+<td>Goods Receipt / Invoice Receipt; en SAP en español, Entrada de Mercancías / Recepción de Facturas. La cuenta transitoria 11070000 compensa ambos lados.</td>
+</tr>
+<tr>
+<td>NC</td>
+<td>Nota de Crédito, documento CL61 que el proveedor emite para corregir o anular una factura.</td>
+</tr>
+<tr>
+<td>CodRef</td>
+<td>Código de referencia del SII en una NC: 1 anula documento, 2 corrige texto, 3 corrige montos.</td>
+</tr>
+<tr>
+<td>ILA / Impuesto Interno</td>
+<td>Impuesto adicional a bebidas alcohólicas y analcohólicas azucaradas. Va en ImptoReten del DTE y está incluido en el recepcionado de bodega.</td>
+</tr>
+<tr>
+<td>PPV</td>
+<td>Purchase Price Variance: diferencia entre el precio facturado y el costo pactado en la OC.</td>
+</tr>
+<tr>
+<td>Dif ML</td>
+<td>Diferencia en moneda local entre lo facturado comparable (neto + ILA) y lo recepcionado.</td>
+</tr>
+<tr>
+<td>Aforo</td>
+<td>Retención preventiva a un proveedor mientras se verifica la recepción; con tabla de condiciones y montos.</td>
+</tr>
+<tr>
+<td>Lista blanca / recepción ciega</td>
+<td>Proveedor cuya mercadería se recibe sin conteo en el andén; el análisis SKU x SKU detecta faltantes después.</td>
+</tr>
+<tr>
+<td>Pesable / merma</td>
+<td>Producto vendido por peso; la merma es la variación de peso aceptada comercialmente.</td>
+</tr>
+<tr>
+<td>UOM</td>
+<td>Unidad de medida (caja vs unidad).</td>
+</tr>
+<tr>
+<td>SKU / EAN</td>
+<td>Código interno de producto / código de barras.</td>
+</tr>
+<tr>
+<td>Category Manager (CM)</td>
+<td>Responsable comercial de una categoría de proveedores.</td>
+</tr>
+<tr>
+<td>CD36</td>
+<td>Centro de distribución 36 de Chile (CH_36_CD_Chile).</td>
+</tr>
+</tbody></table></div>
+  </main>
+
+</body>
+</html>

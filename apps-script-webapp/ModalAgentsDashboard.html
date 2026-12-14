@@ -1,0 +1,112 @@
+<!-- ================================================================= -->
+<!-- MODAL: CENTRO DE CONTROL DE AGENTES AUTÓNOMOS                      -->
+<!-- ================================================================= -->
+<div class="modal-overlay" id="modalAgentsDashboard" role="dialog" aria-modal="true" aria-labelledby="agentsModalTitle">
+  <div class="modal-container" style="max-width: 1050px;">
+    <div class="modal-header"
+      style="border-bottom: 2px solid var(--border-color); background: linear-gradient(135deg, rgba(5,150,105,0.08) 0%, rgba(16,185,129,0.08) 100%);">
+      <div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span style="font-size:1.4rem;">🤖</span>
+          <h3 class="modal-title" id="agentsModalTitle" style="margin:0;">Centro de Control de Agentes Autónomos</h3>
+          <span class="badge badge-success font-mono" id="badgeTriggerStatus">⏰ TRIGGER: ACTIVO (1H)</span>
+        </div>
+        <p class="modal-subtitle" style="margin-top:4px;">
+          Automatización Agente Conciliador para Sociedad 6202 (Delivery Hero Dmarts Chile) &bull; Ingesta DTE y Cruce BigQuery.
+        </p>
+      </div>
+      <button type="button" class="btn-close" id="btnCloseAgentsDashboard" aria-label="Cerrar centro de control de agentes">&times;</button>
+    </div>
+
+    <div class="modal-body" style="padding: 20px 24px;">
+      <!-- Tarjetas de Métricas de Agentes -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:20px;">
+        <div class="kpi-card" style="padding:14px; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md);">
+          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Agente 1: DTE Ingestion</div>
+          <div style="font-size:1.6rem; font-weight:800; color:var(--accent-blue); margin:4px 0;" id="kpiAgentIngestedCount">--</div>
+          <div style="font-size:0.75rem; color:var(--text-secondary);">DTEs registrados / Memoria activa</div>
+        </div>
+        <div class="kpi-card" style="padding:14px; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md);">
+          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Agente 2: Cola Matching</div>
+          <div style="font-size:1.6rem; font-weight:800; color:var(--accent-yellow); margin:4px 0;" id="kpiAgentPendingMatchCount">--</div>
+          <div style="font-size:0.75rem; color:var(--text-secondary);">Facturas pendientes de cruce BQ</div>
+        </div>
+      </div>
+
+      <!-- Barra de Control de Automatización -->
+      <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:12px 18px; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-weight:700; font-size:0.9rem;">Automatización Periódica:</span>
+          <span id="lblAutomationStatusText" style="font-size:0.85rem; color:var(--text-muted); font-weight:600;">Consultando estado...</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshAgentsStatus" style="font-weight:600;">
+            🔄 Refrescar
+          </button>
+          <button type="button" class="btn btn-success btn-sm" id="btnToggleHourlyTrigger" style="font-weight:700;">
+              ⏰ Activar Trigger (Cada 1h)
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnRunAgentsCycleNow" style="font-weight:700; background:linear-gradient(135deg, #059669 0%, #10b981 100%); border:none;">
+            ⚡ Ejecutar Ciclo Ahora
+          </button>
+        </div>
+      </div>
+
+      <!-- Sección: Consultar PO al Agente Autónomo Bajo Demanda -->
+      <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px 18px; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:1.15rem;">🎯</span>
+            <span style="font-weight:700; font-size:0.92rem;">Consultar y Conciliar Orden de Compra Bajo Demanda</span>
+          </div>
+          <span style="font-size:0.75rem; color:var(--text-muted);">El Agente cruzará BigQuery + Axteroid</span>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="text" id="txtAgentTargetPo" placeholder="Ingresa PO a conciliar (ej: 526150 o PO526150)..." aria-label="Orden de Compra a conciliar bajo demanda" class="form-control" style="flex:1; min-width:240px; font-weight:600; font-family:monospace; font-size:0.9rem;">
+          <button type="button" class="btn btn-primary" id="btnAgentReconcilePo" style="font-weight:700; display:flex; align-items:center; gap:6px; background:linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); border:none; padding:8px 18px;">
+            <span>🤖</span> Conciliar con Agente
+          </button>
+        </div>
+        <div id="divAgentPoResult" style="margin-top:14px; display:none;"></div>
+      </div>
+
+      <!-- Sección: Resultado del último ciclo automático -->
+      <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px 18px; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:1.15rem;">🕒</span>
+            <span style="font-weight:700; font-size:0.92rem;">Último ciclo automático</span>
+          </div>
+          <span id="lblUltimoCicloFecha" style="font-size:0.78rem; color:var(--text-muted);">Aún no hay ciclos registrados</span>
+        </div>
+        <div id="lblUltimoCicloResumen" style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:10px;"></div>
+        <div style="overflow-x:auto; max-height:260px; border:1px solid var(--border-color); border-radius:var(--radius-md);">
+          <table class="data-table" style="width:100%; font-size:0.82rem;">
+            <thead style="position:sticky; top:0; background:var(--bg-surface); z-index:2;">
+              <tr>
+                <th style="text-align:center;">Folio DTE</th>
+                <th style="text-align:center;">OC</th>
+                <th style="text-align:left;">Proveedor</th>
+                <th style="text-align:left;">Estado</th>
+                <th style="text-align:right;">Monto a reclamar</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyUltimoCiclo">
+              <tr>
+                <td colspan="5" style="text-align:center; padding:16px; color:var(--text-muted);">Sin datos todavía.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer" style="border-top:1px solid var(--border-color); justify-content:space-between;">
+      <span style="font-size:0.78rem; color:var(--text-muted);">
+        🏢 Sociedad 6202 (Delivery Hero Dmarts Chile SpA) &bull; Centro de Costos CD_36_CD_Chile
+      </span>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnCloseAgentsDashboardBottom">Cerrar</button>
+    </div>
+  </div>
+</div>
